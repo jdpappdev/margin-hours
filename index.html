@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Find uninterrupted time between the things already on your schedule.">
+<title>Margin Hours</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header><a href="./">MARGIN<span> HOURS</span></a><span>Local day planner</span></header>
+<main>
+<section class="intro"><h1>Find the open hours.</h1><p>Add the things already on your schedule. See where focused work actually fits.</p></section>
+<div class="layout">
+<section class="board" aria-labelledby="map-title">
+<div class="board-head"><h2 id="map-title">Your day in time</h2><span id="total"></span></div>
+<div id="track" aria-hidden="true"></div><div id="ticks" aria-hidden="true"></div>
+<div class="legend"><span class="busy">Fixed time</span><span class="fit">Fits your session</span><span class="free">Shorter gap</span></div>
+<h3>Focus windows</h3><p id="summary" role="status"></p><ul id="windows"></ul>
+</section>
+<section class="controls" aria-labelledby="plan-title">
+<h2 id="plan-title">Plan your day</h2>
+<form id="day">
+<div class="pair"><label>Day starts<input name="start" type="time" required></label><label>Day ends<input name="end" type="time" required></label></div>
+<label>Focus time needed (minutes)<input name="minimum" type="number" min="1" max="1439" required></label>
+<button class="secondary">Update day</button>
+</form>
+<h3>Fixed commitments</h3><ul id="blocks"></ul>
+<form id="block">
+<label>Commitment name<input name="title" maxlength="70" placeholder="Lunch, meeting, appointment…" required></label>
+<div class="pair"><label>Starts<input name="start" type="time" required></label><label>Ends<input name="end" type="time" required></label></div>
+<button>Add commitment</button>
+</form>
+<p id="feedback" role="status"></p><p id="storage">Saved in this browser.</p>
+</section>
+</div>
+</main>
+</body>
+</html>

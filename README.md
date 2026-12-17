@@ -1,0 +1,19 @@
+# Margin Hours
+
+Find uninterrupted time between the things already on your schedule. This small browser app turns a day and its fixed commitments into a timeline and shows which openings fit the session you have in mind.
+
+## Run it
+
+Use Node.js 20 or newer. No dependencies to install.
+
+```sh
+npm start
+```
+
+Open http://127.0.0.1:4587. The sample day is editable. The planner covers a single day and uses 24-hour times. Changes are saved on the current browser origin. The app makes no external requests.
+
+Run the planner checks with `npm test`.
+
+## Design notes
+
+The timeline clips appointments to the day and merges overlap before calculating open time. A text list describes each opening, including those that are too short. The local server gives the app a stable origin because storage behavior for files opened directly can vary by browser. [MDN Web Storage reference](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
