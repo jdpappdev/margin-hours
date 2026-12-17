@@ -16,8 +16,12 @@
 <div class="layout">
 <section class="board" aria-labelledby="map-title">
 <div class="board-head"><h2 id="map-title">Your day in time</h2><span id="total"></span></div>
+<dl class="metrics">
+<div><dt>Usable time</dt><dd id="usable"></dd></div>
+<div><dt>Longest stretch</dt><dd id="longest"></dd></div>
+</dl>
 <div id="track" aria-hidden="true"></div><div id="ticks" aria-hidden="true"></div>
-<div class="legend"><span class="busy">Fixed time</span><span class="fit">Fits your session</span><span class="free">Shorter gap</span></div>
+<div class="legend"><span class="busy">Fixed time</span><span class="buffer">Buffer</span><span class="fit">Fits your session</span><span class="free">Shorter gap</span></div>
 <h3>Focus windows</h3><p id="summary" role="status"></p><ul id="windows"></ul>
 </section>
 <section class="controls" aria-labelledby="plan-title">
@@ -25,6 +29,7 @@
 <form id="day">
 <div class="pair"><label>Day starts<input name="start" type="time" required></label><label>Day ends<input name="end" type="time" required></label></div>
 <label>Focus time needed (minutes)<input name="minimum" type="number" min="1" max="1439" required></label>
+<label>Buffer before and after each commitment (minutes)<input name="buffer" type="number" min="0" max="120" required></label>
 <button class="secondary">Update day</button>
 </form>
 <h3>Fixed commitments</h3><ul id="blocks"></ul>

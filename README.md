@@ -12,6 +12,8 @@ npm start
 
 Open http://127.0.0.1:4587. The sample day is editable. The planner covers a single day and uses 24-hour times. Changes are saved on the current browser origin. The app makes no external requests.
 
+Use the buffer setting to reserve time immediately before and after commitments. The timeline shows that time as a striped section, and the focus windows use only the time left. Set the buffer to zero to see the whole gap again.
+
 Run the planner checks with `npm test`.
 
 ## Design notes

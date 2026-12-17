@@ -29,3 +29,18 @@ export function segments(start, end, blocks) {
   if (cursor < end) result.push({ start: cursor, end, busy: false });
   return result;
 }
+
+export function reserveBuffers(parts, buffer) {
+  if (buffer === 0) return parts;
+  return parts.flatMap((part, index) => {
+    if (part.busy) return [part];
+    const start = parts[index - 1]?.busy ? Math.min(part.end, part.start + buffer) : part.start;
+    const end = parts[index + 1]?.busy ? Math.max(start, part.end - buffer) : part.end;
+    if (start === end) return [{ ...part, buffer: true }];
+    const pieces = [];
+    if (start > part.start) pieces.push({ ...part, end: start, buffer: true });
+    pieces.push({ ...part, start, end });
+    if (end < part.end) pieces.push({ ...part, start: end, buffer: true });
+    return pieces;
+  });
+}

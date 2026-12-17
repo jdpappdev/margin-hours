@@ -1,8 +1,8 @@
-import { clock, minutes, segments } from './planner.mjs';
+import { clock, minutes, reserveBuffers, segments } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const sample = {
-  start: 540, end: 1020, minimum: 60,
+  start: 540, end: 1020, minimum: 60, buffer: 10,
   blocks: [{ title: 'Team sync', start: 570, end: 615 }, { title: 'Lunch', start: 720, end: 765 }, { title: 'Project review', start: 870, end: 930 }]
 };
 const $ = id => document.getElementById(id);
@@ -17,7 +17,11 @@ function load() {
     const saved = JSON.parse(localStorage.getItem(key));
     if (saved && validRange(saved.start, saved.end) && Number.isInteger(saved.minimum)
         && saved.minimum >= 1 && saved.minimum <= 1439 && Array.isArray(saved.blocks)
-        && saved.blocks.every(item => item && typeof item.title === 'string' && validRange(item.start, item.end))) return saved;
+        && saved.blocks.every(item => item && typeof item.title === 'string' && validRange(item.start, item.end))) {
+      const buffer = Number.isInteger(saved.buffer) && saved.buffer >= 0 && saved.buffer <= 120
+        ? saved.buffer : 0;
+      return { ...saved, buffer };
+    }
   } catch {
     $('storage').textContent = 'Browser storage could not be read.';
   }
@@ -26,6 +30,7 @@ function load() {
 const plan = load();
 for (const name of ['start', 'end']) day.elements[name].value = clock(plan[name]);
 day.elements.minimum.value = plan.minimum;
+day.elements.buffer.value = plan.buffer;
 
 function save() {
   try {
@@ -47,16 +52,21 @@ function item(list, title, detail) {
   return row;
 }
 const range = ({ start, end }) => clock(start) + '–' + clock(end);
+const duration = ({ start, end }) => end - start;
 
 function render() {
-  const parts = segments(plan.start, plan.end, plan.blocks);
-  const openings = parts.filter(part => !part.busy);
-  const fits = openings.filter(part => part.end - part.start >= plan.minimum);
-  $('total').textContent = openings.reduce((sum, part) => sum + part.end - part.start, 0) + ' min open';
+  const rawParts = segments(plan.start, plan.end, plan.blocks);
+  const parts = reserveBuffers(rawParts, plan.buffer);
+  const openings = parts.filter(part => !part.busy && !part.buffer);
+  const fits = openings.filter(part => duration(part) >= plan.minimum);
+  const openMinutes = rawParts.reduce((sum, part) => sum + (part.busy ? 0 : duration(part)), 0);
+  $('total').textContent = openMinutes + ' min before buffers';
+  $('usable').textContent = openings.reduce((sum, part) => sum + duration(part), 0) + ' min';
+  $('longest').textContent = openings.reduce((max, part) => Math.max(max, duration(part)), 0) + ' min';
   $('track').replaceChildren(...parts.map(part => {
     const bar = document.createElement('span');
-    bar.className = part.busy ? 'busy' : fits.includes(part) ? 'fit' : 'free';
-    bar.style.flex = String(part.end - part.start);
+    bar.className = part.busy ? 'busy' : part.buffer ? 'buffer' : fits.includes(part) ? 'fit' : 'free';
+    bar.style.flex = String(duration(part));
     return bar;
   }));
   $('ticks').replaceChildren(...[plan.start, plan.end].map(time => {
@@ -69,7 +79,7 @@ function render() {
     : 'No opening fits ' + plan.minimum + ' minutes.';
   $('windows').replaceChildren();
   for (const part of openings) {
-    const minutes = part.end - part.start;
+    const minutes = duration(part);
     item($('windows'), range(part), minutes + ' min' + (minutes < plan.minimum ? ' · too short' : ' · fits'));
   }
   $('blocks').replaceChildren();
@@ -98,7 +108,9 @@ day.addEventListener('submit', event => {
     feedback.textContent = 'Day end must be later than its start on the same day.';
     return;
   }
-  Object.assign(plan, { start, end, minimum: day.elements.minimum.valueAsNumber });
+  Object.assign(plan, {
+    start, end, minimum: day.elements.minimum.valueAsNumber, buffer: day.elements.buffer.valueAsNumber
+  });
   save();
   render();
   feedback.textContent = 'Day updated.';
