@@ -14,6 +14,8 @@ Open http://127.0.0.1:4587. The sample day is editable. The planner covers a sin
 
 Use the buffer setting to reserve time immediately before and after commitments. The timeline shows that time as a striped section, and the focus windows use only the time left. Set the buffer to zero to see the whole gap again.
 
+Use **Edit** beside a commitment to move or rename it. Saving updates the timeline with the new times.
+
 Run the planner checks with `npm test`.
 
 ## Design notes

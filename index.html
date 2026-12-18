@@ -36,7 +36,10 @@
 <form id="block">
 <label>Commitment name<input name="title" maxlength="70" placeholder="Lunch, meeting, appointment…" required></label>
 <div class="pair"><label>Starts<input name="start" type="time" required></label><label>Ends<input name="end" type="time" required></label></div>
-<button>Add commitment</button>
+<div class="form-actions">
+<button id="save-block">Add commitment</button>
+<button id="cancel-edit" class="secondary" type="button" hidden>Cancel edit</button>
+</div>
 </form>
 <p id="feedback" role="status"></p><p id="storage">Saved in this browser.</p>
 </section>

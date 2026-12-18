@@ -9,6 +9,7 @@ const $ = id => document.getElementById(id);
 const day = $('day');
 const block = $('block');
 const feedback = $('feedback');
+let editing = null;
 function validRange(start, end) {
   return Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end && end < 1440;
 }
@@ -54,6 +55,20 @@ function item(list, title, detail) {
 const range = ({ start, end }) => clock(start) + '–' + clock(end);
 const duration = ({ start, end }) => end - start;
 
+function resetBlockForm() {
+  editing = null;
+  block.reset();
+  $('save-block').textContent = 'Add commitment';
+  $('cancel-edit').hidden = true;
+}
+
+$('cancel-edit').onclick = () => {
+  const index = plan.blocks.indexOf(editing);
+  resetBlockForm();
+  $('blocks').querySelectorAll('.edit')[index]?.focus();
+  feedback.textContent = 'Edit canceled.';
+};
+
 function render() {
   const rawParts = segments(plan.start, plan.end, plan.blocks);
   const parts = reserveBuffers(rawParts, plan.buffer);
@@ -85,18 +100,36 @@ function render() {
   $('blocks').replaceChildren();
   plan.blocks.forEach((entry, index) => {
     const row = item($('blocks'), entry.title, range(entry));
+    const actions = document.createElement('div');
+    actions.className = 'block-actions';
+    const edit = document.createElement('button');
+    edit.className = 'remove edit';
+    edit.textContent = 'Edit';
+    edit.setAttribute('aria-label', 'Edit ' + entry.title);
+    edit.onclick = () => {
+      editing = entry;
+      block.elements.title.value = entry.title;
+      block.elements.start.value = clock(entry.start);
+      block.elements.end.value = clock(entry.end);
+      $('save-block').textContent = 'Save changes';
+      $('cancel-edit').hidden = false;
+      block.elements.title.focus();
+      feedback.textContent = 'Editing ' + entry.title + '.';
+    };
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.textContent = 'Remove';
     remove.setAttribute('aria-label', 'Remove ' + entry.title);
     remove.onclick = () => {
+      if (entry === editing) resetBlockForm();
       plan.blocks.splice(index, 1);
       save();
       render();
-      ($('blocks').querySelectorAll('button')[index] ?? block.elements.title).focus();
+      ($('blocks').querySelectorAll('.edit')[index] ?? block.elements.title).focus();
       feedback.textContent = 'Removed ' + entry.title + '.';
     };
-    row.append(remove);
+    actions.append(edit, remove);
+    row.append(actions);
   });
 }
 
@@ -125,13 +158,17 @@ block.addEventListener('submit', event => {
     feedback.textContent = 'Enter a name and an end time later than the start.';
     return;
   }
-  plan.blocks.push({ title, start, end });
+  const wasEditing = editing !== null;
+  const entry = editing ?? { title, start, end };
+  if (wasEditing) Object.assign(entry, { title, start, end });
+  else plan.blocks.push(entry);
   plan.blocks.sort((a, b) => a.start - b.start);
   save();
   render();
-  block.reset();
-  block.elements.title.focus();
-  feedback.textContent = 'Added ' + title + '.';
+  resetBlockForm();
+  const target = wasEditing ? $('blocks').querySelectorAll('.edit')[plan.blocks.indexOf(entry)] : block.elements.title;
+  target.focus();
+  feedback.textContent = (wasEditing ? 'Updated ' : 'Added ') + title + '.';
 });
 
 render();
