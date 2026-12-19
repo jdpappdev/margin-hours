@@ -41,6 +41,11 @@ form { display:grid; gap:.65rem; margin-top:.75rem; }
 label { display:grid; gap:.25rem; font-size:.84rem; font-weight:650; min-width:0; }
 input,button { font:inherit; border:1px solid var(--line); border-radius:6px; min-height:42px; padding:.4rem .55rem; }
 input { width:100%; min-width:0; color:var(--ink); background:white; }
+.paste-panel { margin-top:1rem; border-top:1px solid var(--line); padding-top:.75rem; }
+.paste-panel summary { cursor:pointer; font-weight:650; color:var(--green); }
+.paste-panel textarea { width:100%; font:inherit; font-weight:400; border:1px solid var(--line); border-radius:6px; padding:.45rem .55rem; resize:vertical; }
+#paste-help,#paste-feedback { color:var(--muted); font-size:.84rem; }
+#paste-feedback:empty { display:none; }
 button { background:var(--green); color:white; cursor:pointer; font-weight:650; }
 button.secondary { background:#ecf0e7; color:var(--green); }
 button.remove { flex:none; background:transparent; color:var(--ink); font-size:.8rem; }

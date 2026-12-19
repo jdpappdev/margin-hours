@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clock, minutes, reserveBuffers, segments } from './planner.mjs';
+import { clock, minutes, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+
+test('parses pasted lines with blank rows and different dash characters', () => {
+  assert.deepEqual(parseCommitments('09:30–10:15 Team sync\r\n\r\n12:00 - 12:45 Lunch'), {
+    blocks: [{ start: 570, end: 615, title: 'Team sync' }, { start: 720, end: 765, title: 'Lunch' }]
+  });
+});
+
+test('reports the original line number and rejects the entire invalid batch', () => {
+  for (const invalid of ['16:00-15:00 Backwards', '24:00-24:30 Late', '12:00-12:30 ' + 'x'.repeat(71)]) {
+    const result = parseCommitments('09:30–10:15 Team sync\n\n' + invalid);
+    assert.match(result.error, /^Line 3:/);
+    assert.equal(result.blocks, undefined);
+  }
+});
 
 test('merges overlapping and adjacent commitments and clips them to the day', () => {
   assert.deepEqual(segments(60, 180, [

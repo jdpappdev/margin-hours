@@ -16,6 +16,8 @@ Use the buffer setting to reserve time immediately before and after commitments.
 
 Use **Edit** beside a commitment to move or rename it. Saving updates the timeline with the new times.
 
+Open **Paste a schedule** to add multiple commitments. Enter one per line, such as `09:30–10:15 Team sync`. If a line needs fixing, the app gives its line number and leaves the schedule unchanged.
+
 Run the planner checks with `npm test`.
 
 ## Design notes

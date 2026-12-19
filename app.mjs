@@ -1,4 +1,4 @@
-import { clock, minutes, reserveBuffers, segments } from './planner.mjs';
+import { clock, minutes, parseCommitments, reserveBuffers, segments } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const sample = {
@@ -8,6 +8,7 @@ const sample = {
 const $ = id => document.getElementById(id);
 const day = $('day');
 const block = $('block');
+const paste = $('paste');
 const feedback = $('feedback');
 let editing = null;
 function validRange(start, end) {
@@ -169,6 +170,31 @@ block.addEventListener('submit', event => {
   const target = wasEditing ? $('blocks').querySelectorAll('.edit')[plan.blocks.indexOf(entry)] : block.elements.title;
   target.focus();
   feedback.textContent = (wasEditing ? 'Updated ' : 'Added ') + title + '.';
+});
+
+paste.addEventListener('submit', event => {
+  event.preventDefault();
+  const input = paste.elements.schedule;
+  const result = parseCommitments(input.value);
+  const status = $('paste-feedback');
+  if (result.error) {
+    input.setAttribute('aria-invalid', 'true');
+    status.textContent = result.error;
+    input.focus();
+    return;
+  }
+  plan.blocks = [...plan.blocks, ...result.blocks].sort((a, b) => a.start - b.start);
+  save();
+  render();
+  paste.reset();
+  input.removeAttribute('aria-invalid');
+  const count = result.blocks.length;
+  status.textContent = 'Added ' + count + (count === 1 ? ' commitment.' : ' commitments.');
+});
+
+paste.elements.schedule.addEventListener('input', () => {
+  paste.elements.schedule.removeAttribute('aria-invalid');
+  $('paste-feedback').textContent = '';
 });
 
 render();

@@ -41,7 +41,19 @@
 <button id="cancel-edit" class="secondary" type="button" hidden>Cancel edit</button>
 </div>
 </form>
-<p id="feedback" role="status"></p><p id="storage">Saved in this browser.</p>
+<p id="feedback" role="status"></p>
+<details class="paste-panel">
+<summary>Paste a schedule</summary>
+<form id="paste">
+<label>Commitments, one per line
+<textarea name="schedule" rows="4" maxlength="12000" aria-describedby="paste-help paste-feedback" required placeholder="09:30–10:15 Team sync&#10;12:00–12:45 Lunch"></textarea>
+</label>
+<p id="paste-help">Use 24-hour times followed by the name. Pasted commitments are added to your day.</p>
+<button class="secondary">Add pasted commitments</button>
+<p id="paste-feedback" role="status"></p>
+</form>
+</details>
+<p id="storage">Saved in this browser.</p>
 </section>
 </div>
 </main>
