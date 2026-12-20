@@ -55,6 +55,24 @@ function item(list, title, detail) {
 }
 const range = ({ start, end }) => clock(start) + '–' + clock(end);
 const duration = ({ start, end }) => end - start;
+const copyButton = $('copy-windows');
+let matchingWindows = '';
+
+copyButton.onclick = async () => {
+  const text = matchingWindows;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (text === matchingWindows) $('copy-feedback').textContent = 'Matching windows copied.';
+  } catch {
+    if (text !== matchingWindows) return;
+    $('copy-feedback').textContent = 'Copy the selected text using your device’s copy command.';
+    $('copy-fallback').hidden = false;
+    const field = $('copy-text');
+    field.value = text;
+    field.focus();
+    field.select();
+  }
+};
 
 function resetBlockForm() {
   editing = null;
@@ -75,6 +93,10 @@ function render() {
   const parts = reserveBuffers(rawParts, plan.buffer);
   const openings = parts.filter(part => !part.busy && !part.buffer);
   const fits = openings.filter(part => duration(part) >= plan.minimum);
+  matchingWindows = fits.map(part => range(part) + ' (' + duration(part) + ' min)').join('\n');
+  copyButton.disabled = fits.length === 0;
+  $('copy-feedback').textContent = '';
+  $('copy-fallback').hidden = true;
   const openMinutes = rawParts.reduce((sum, part) => sum + (part.busy ? 0 : duration(part)), 0);
   $('total').textContent = openMinutes + ' min before buffers';
   $('usable').textContent = openings.reduce((sum, part) => sum + duration(part), 0) + ' min';

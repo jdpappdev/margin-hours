@@ -30,6 +30,12 @@ h3 { margin-top:1.25rem; font-size:1rem; }
 .legend .buffer::before, #track .buffer { background:repeating-linear-gradient(135deg,#e0caab 0 4px,#ad8f66 4px 6px); }
 #track span { background:var(--fill); }
 #summary,#storage,#feedback { color:var(--muted); font-size:.9rem; margin-top:.4rem; }
+#copy-windows { margin-top:.85rem; }
+#copy-windows:disabled { opacity:.65; cursor:default; }
+#copy-feedback { color:var(--muted); font-size:.84rem; }
+#copy-feedback:not(:empty), #copy-fallback { margin-top:.45rem; }
+#copy-fallback[hidden] { display:none; }
+#copy-text { width:100%; font:inherit; border:1px solid var(--line); border-radius:6px; padding:.45rem .55rem; resize:vertical; }
 ul { list-style:none; margin:.35rem 0 0; padding:0; }
 li { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.55rem 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
 li small { flex:none; }

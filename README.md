@@ -18,6 +18,8 @@ Use **Edit** beside a commitment to move or rename it. Saving updates the timeli
 
 Open **Paste a schedule** to add multiple commitments. Enter one per line, such as `09:30–10:15 Team sync`. If a line needs fixing, the app gives its line number and leaves the schedule unchanged.
 
+Use **Copy matching windows** to share the ranges that fit your focus session as plain text. The export contains times and durations only. If the browser blocks clipboard access, the app selects the text for manual copying.
+
 Run the planner checks with `npm test`.
 
 ## Design notes
