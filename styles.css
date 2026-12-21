@@ -40,6 +40,9 @@ ul { list-style:none; margin:.35rem 0 0; padding:0; }
 li { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.55rem 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
 li small { flex:none; }
 #blocks li { flex-wrap:wrap; }
+.undo-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem .75rem; }
+.undo-row:has(#undo-status:not(:empty)) { margin-top:.55rem; }
+#undo-status { color:var(--muted); font-size:.9rem; overflow-wrap:anywhere; }
 .block-actions,.form-actions { display:flex; gap:.35rem; }
 .form-actions > :first-child { flex:1; }
 form { display:grid; gap:.65rem; margin-top:.75rem; }

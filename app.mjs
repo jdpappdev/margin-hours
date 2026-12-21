@@ -11,6 +11,9 @@ const block = $('block');
 const paste = $('paste');
 const feedback = $('feedback');
 let editing = null;
+let lastRemoved = null;
+const undoRemove = $('undo-remove');
+const undoStatus = $('undo-status');
 function validRange(start, end) {
   return Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end && end < 1440;
 }
@@ -81,6 +84,20 @@ function resetBlockForm() {
   $('cancel-edit').hidden = true;
 }
 
+undoRemove.onclick = () => {
+  if (!lastRemoved) return;
+  const entry = lastRemoved;
+  plan.blocks.splice(Math.min(entry.index, plan.blocks.length), 0, entry.block);
+  plan.blocks.sort((a, b) => a.start - b.start);
+  lastRemoved = null;
+  undoRemove.hidden = true;
+  save();
+  render();
+  const index = plan.blocks.indexOf(entry.block);
+  $('blocks').querySelectorAll('.edit')[index]?.focus();
+  undoStatus.textContent = 'Restored ' + entry.block.title + '.';
+};
+
 $('cancel-edit').onclick = () => {
   const index = plan.blocks.indexOf(editing);
   resetBlockForm();
@@ -146,10 +163,13 @@ function render() {
     remove.onclick = () => {
       if (entry === editing) resetBlockForm();
       plan.blocks.splice(index, 1);
+      lastRemoved = { block: entry, index };
       save();
       render();
-      ($('blocks').querySelectorAll('.edit')[index] ?? block.elements.title).focus();
-      feedback.textContent = 'Removed ' + entry.title + '.';
+      feedback.textContent = '';
+      undoStatus.textContent = 'Removed ' + entry.title + '.';
+      undoRemove.hidden = false;
+      undoRemove.focus();
     };
     actions.append(edit, remove);
     row.append(actions);

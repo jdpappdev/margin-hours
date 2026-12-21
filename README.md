@@ -16,6 +16,8 @@ Use the buffer setting to reserve time immediately before and after commitments.
 
 Use **Edit** beside a commitment to move or rename it. Saving updates the timeline with the new times.
 
+After removing a commitment, **Undo removal** restores its original name and times. You can undo the most recent removal until you reload or close the page.
+
 Open **Paste a schedule** to add multiple commitments. Enter one per line, such as `09:30–10:15 Team sync`. If a line needs fixing, the app gives its line number and leaves the schedule unchanged.
 
 Use **Copy matching windows** to share the ranges that fit your focus session as plain text. The export contains times and durations only. If the browser blocks clipboard access, the app selects the text for manual copying.

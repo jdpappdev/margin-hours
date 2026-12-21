@@ -36,6 +36,10 @@
 <button class="secondary">Update day</button>
 </form>
 <h3>Fixed commitments</h3><ul id="blocks"></ul>
+<div class="undo-row">
+<p id="undo-status" role="status"></p>
+<button id="undo-remove" class="secondary" type="button" hidden>Undo removal</button>
+</div>
 <form id="block">
 <label>Commitment name<input name="title" maxlength="70" placeholder="Lunch, meeting, appointment…" required></label>
 <div class="pair"><label>Starts<input name="start" type="time" required></label><label>Ends<input name="end" type="time" required></label></div>
