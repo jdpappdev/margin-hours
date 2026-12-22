@@ -1,4 +1,4 @@
-import { clock, minutes, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { clock, minutes, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const sample = {
@@ -138,8 +138,13 @@ function render() {
     item($('windows'), range(part), minutes + ' min' + (minutes < plan.minimum ? ' · too short' : ' · fits'));
   }
   $('blocks').replaceChildren();
+  const conflicts = overlappingCommitments(plan.blocks);
+  $('overlap-status').textContent = conflicts.size
+    ? conflicts.size + ' commitments overlap. Check the marked times.'
+    : '';
   plan.blocks.forEach((entry, index) => {
     const row = item($('blocks'), entry.title, range(entry));
+    if (conflicts.has(index)) row.classList.add('has-overlap');
     const actions = document.createElement('div');
     actions.className = 'block-actions';
     const edit = document.createElement('button');
@@ -173,6 +178,12 @@ function render() {
     };
     actions.append(edit, remove);
     row.append(actions);
+    if (conflicts.has(index)) {
+      const warning = document.createElement('small');
+      warning.className = 'overlap-badge';
+      warning.textContent = 'Overlaps another commitment';
+      row.append(warning);
+    }
   });
 }
 

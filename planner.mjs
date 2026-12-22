@@ -26,6 +26,19 @@ export function parseCommitments(text) {
   return blocks.length ? { blocks } : { error: 'Paste at least one commitment.' };
 }
 
+export function overlappingCommitments(blocks) {
+  const sorted = blocks.map((block, index) => ({ ...block, index })).sort((a, b) => a.start - b.start);
+  const conflicts = new Set();
+  let latestEnd = -Infinity;
+  for (const [index, block] of sorted.entries()) {
+    if (block.start < latestEnd || sorted[index + 1]?.start < block.end) {
+      conflicts.add(block.index);
+    }
+    latestEnd = Math.max(latestEnd, block.end);
+  }
+  return conflicts;
+}
+
 export function segments(start, end, blocks) {
   const intervals = blocks
     .map(block => ({ start: Math.max(start, block.start), end: Math.min(end, block.end) }))
