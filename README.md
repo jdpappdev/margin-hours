@@ -20,7 +20,7 @@ The commitment list flags overlapping bookings. Back-to-back bookings are allowe
 
 After removing a commitment, **Undo removal** restores its original name and times. You can undo the most recent removal until you reload or close the page.
 
-Open **Paste a schedule** to add multiple commitments. Enter one per line, such as `09:30–10:15 Team sync`. If a line needs fixing, the app gives its line number and leaves the schedule unchanged.
+Open **Import or export commitments** to download your commitments as a text file or paste a list into the planner. Use one commitment per line, such as `09:30–10:15 Team sync`. Pasting adds to your current list. If a line needs fixing, the app gives its line number and leaves the schedule unchanged. The text file contains commitment names and times. Day settings stay in your browser.
 
 Use **Copy matching windows** to share the ranges that fit your focus session as plain text. The export contains times and durations only. If the browser blocks clipboard access, the app selects the text for manual copying.
 

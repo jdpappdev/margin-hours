@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clock, minutes, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { clock, formatCommitments, minutes, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+
+test('exported commitments can be pasted back with their names and times intact', () => {
+  const blocks = [
+    { start: 0, end: 30, title: 'Read – capítulos 1–2' },
+    { start: 1330, end: 1439, title: 'Wrap up' }
+  ];
+  assert.deepEqual(parseCommitments(formatCommitments(blocks) + '\n'), { blocks });
+  assert.equal(formatCommitments([]), '');
+});
 
 test('flags nested and simultaneous commitments but allows back-to-back bookings', () => {
   const blocks = [

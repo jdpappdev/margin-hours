@@ -50,10 +50,11 @@
 </form>
 <p id="feedback" role="status"></p>
 <details class="paste-panel">
-<summary>Paste a schedule</summary>
+<summary>Import or export commitments</summary>
+<button id="download-schedule" class="secondary" type="button" disabled>Download commitments (.txt)</button>
 <form id="paste">
 <label>Commitments, one per line
-<textarea name="schedule" rows="4" maxlength="12000" aria-describedby="paste-help paste-feedback" required placeholder="09:30–10:15 Team sync&#10;12:00–12:45 Lunch"></textarea>
+<textarea name="schedule" rows="4" aria-describedby="paste-help paste-feedback" required placeholder="09:30–10:15 Team sync&#10;12:00–12:45 Lunch"></textarea>
 </label>
 <p id="paste-help">Use 24-hour times followed by the name. Pasted commitments are added to your day.</p>
 <button class="secondary">Add pasted commitments</button>

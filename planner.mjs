@@ -26,6 +26,10 @@ export function parseCommitments(text) {
   return blocks.length ? { blocks } : { error: 'Paste at least one commitment.' };
 }
 
+export function formatCommitments(blocks) {
+  return blocks.map(({ start, end, title }) => clock(start) + '–' + clock(end) + ' ' + title).join('\n');
+}
+
 export function overlappingCommitments(blocks) {
   const sorted = blocks.map((block, index) => ({ ...block, index })).sort((a, b) => a.start - b.start);
   const conflicts = new Set();

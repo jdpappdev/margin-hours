@@ -32,6 +32,8 @@ h3 { margin-top:1.25rem; font-size:1rem; }
 #summary,#storage,#feedback { color:var(--muted); font-size:.9rem; margin-top:.4rem; }
 #copy-windows { margin-top:.85rem; }
 #copy-windows:disabled { opacity:.65; cursor:default; }
+#download-schedule { margin-top:.75rem; }
+#download-schedule:disabled { opacity:.65; cursor:default; }
 #copy-feedback { color:var(--muted); font-size:.84rem; }
 #copy-feedback:not(:empty), #copy-fallback { margin-top:.45rem; }
 #copy-fallback[hidden] { display:none; }

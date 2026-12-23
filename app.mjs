@@ -1,4 +1,4 @@
-import { clock, minutes, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { clock, formatCommitments, minutes, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const sample = {
@@ -9,6 +9,7 @@ const $ = id => document.getElementById(id);
 const day = $('day');
 const block = $('block');
 const paste = $('paste');
+const downloadSchedule = $('download-schedule');
 const feedback = $('feedback');
 let editing = null;
 let lastRemoved = null;
@@ -105,7 +106,18 @@ $('cancel-edit').onclick = () => {
   feedback.textContent = 'Edit canceled.';
 };
 
+downloadSchedule.onclick = () => {
+  const blob = new Blob([formatCommitments(plan.blocks) + '\n'], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'margin-hours-commitments.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
 function render() {
+  downloadSchedule.disabled = plan.blocks.length === 0;
   const rawParts = segments(plan.start, plan.end, plan.blocks);
   const parts = reserveBuffers(rawParts, plan.buffer);
   const openings = parts.filter(part => !part.busy && !part.buffer);
