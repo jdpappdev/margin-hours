@@ -60,7 +60,16 @@ function item(list, title, detail) {
 const range = ({ start, end }) => clock(start) + '–' + clock(end);
 const duration = ({ start, end }) => end - start;
 const copyButton = $('copy-windows');
+const matchingOnly = $('matching-only');
 let matchingWindows = '';
+
+function filterWindows() {
+  for (const row of $('windows').querySelectorAll('.short-window')) {
+    row.hidden = matchingOnly.checked;
+  }
+}
+
+matchingOnly.addEventListener('change', filterWindows);
 
 copyButton.onclick = async () => {
   const text = matchingWindows;
@@ -147,8 +156,11 @@ function render() {
   $('windows').replaceChildren();
   for (const part of openings) {
     const minutes = duration(part);
-    item($('windows'), range(part), minutes + ' min' + (minutes < plan.minimum ? ' · too short' : ' · fits'));
+    const isShort = minutes < plan.minimum;
+    const row = item($('windows'), range(part), minutes + ' min' + (isShort ? ' · too short' : ' · fits'));
+    row.classList.toggle('short-window', isShort);
   }
+  filterWindows();
   $('blocks').replaceChildren();
   const conflicts = overlappingCommitments(plan.blocks);
   $('overlap-status').textContent = conflicts.size

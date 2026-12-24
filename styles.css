@@ -30,6 +30,9 @@ h3 { margin-top:1.25rem; font-size:1rem; }
 .legend .buffer::before, #track .buffer { background:repeating-linear-gradient(135deg,#e0caab 0 4px,#ad8f66 4px 6px); }
 #track span { background:var(--fill); }
 #summary,#storage,#feedback { color:var(--muted); font-size:.9rem; margin-top:.4rem; }
+.window-filter { display:flex; align-items:center; gap:.5rem; width:fit-content; min-height:44px; }
+.window-filter input { width:1rem; height:1rem; min-height:0; margin:0; accent-color:var(--green); }
+#windows li[hidden] { display:none; }
 #copy-windows { margin-top:.85rem; }
 #copy-windows:disabled { opacity:.65; cursor:default; }
 #download-schedule { margin-top:.75rem; }

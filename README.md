@@ -24,6 +24,8 @@ Open **Import or export commitments** to download your commitments as a text fil
 
 Use **Copy matching windows** to share the ranges that fit your focus session as plain text. The export contains times and durations only. If the browser blocks clipboard access, the app selects the text for manual copying.
 
+Use **Show only windows that fit** to hide shorter gaps in the list. The timeline still shows the entire day.
+
 Run the planner checks with `npm test`.
 
 ## Design notes
