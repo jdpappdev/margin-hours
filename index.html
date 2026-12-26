@@ -25,6 +25,12 @@
 <h3>Focus windows</h3><p id="summary" role="status"></p>
 <label class="window-filter"><input id="matching-only" type="checkbox" aria-controls="windows">Show only windows that fit</label>
 <ul id="windows"></ul>
+<div class="next-session">
+<h3>Next focus session</h3>
+<p id="next-session-time"></p>
+<button id="reserve-session" type="button" disabled>Reserve this session</button>
+<p id="session-feedback" role="status"></p>
+</div>
 <button id="copy-windows" class="secondary" type="button" disabled>Copy matching windows</button>
 <p id="copy-feedback" role="status"></p>
 <label id="copy-fallback" hidden>Matching windows<textarea id="copy-text" rows="4" readonly></textarea></label>

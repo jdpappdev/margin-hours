@@ -1,4 +1,4 @@
-import { clock, formatCommitments, minutes, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { clock, formatCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const sample = {
@@ -65,6 +65,17 @@ const duration = ({ start, end }) => end - start;
 const copyButton = $('copy-windows');
 const matchingOnly = $('matching-only');
 let matchingWindows = '';
+let nextSession = null;
+
+$('reserve-session').onclick = () => {
+  if (!nextSession) return;
+  const entry = { title: 'Focus session', ...nextSession };
+  plan.blocks.push(entry);
+  plan.blocks.sort((a, b) => a.start - b.start);
+  save();
+  render();
+  $('session-feedback').textContent = 'Reserved ' + range(entry) + '. Edit or remove it under fixed commitments.';
+};
 
 function filterWindows() {
   for (const row of $('windows').querySelectorAll('.short-window')) {
@@ -134,6 +145,12 @@ function render() {
   const parts = reserveBuffers(rawParts, plan.buffer, plan.bufferAfter);
   const openings = parts.filter(part => !part.busy && !part.buffer);
   const fits = openings.filter(part => duration(part) >= plan.minimum);
+  nextSession = nextFocusSession(openings, plan.minimum);
+  $('next-session-time').textContent = nextSession
+    ? range(nextSession) + ' · ' + duration(nextSession) + ' min'
+    : 'No window is long enough for your session.';
+  $('reserve-session').disabled = !nextSession;
+  $('session-feedback').textContent = '';
   matchingWindows = fits.map(part => range(part) + ' (' + duration(part) + ' min)').join('\n');
   copyButton.disabled = fits.length === 0;
   $('copy-feedback').textContent = '';

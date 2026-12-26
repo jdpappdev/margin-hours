@@ -68,3 +68,9 @@ button.secondary { background:#ecf0e7; color:var(--green); }
 button.remove { flex:none; background:transparent; color:var(--ink); font-size:.8rem; }
 :focus-visible { outline:3px solid #ad4d21; outline-offset:3px; }
 @media (max-width:740px) { .layout { grid-template-columns:minmax(0,1fr); } }
+.next-session { margin-top:1rem; padding:.75rem; border:1px solid var(--line); border-radius:6px; background:#ecf0e7; }
+.next-session h3 { margin:0; }
+#next-session-time { margin:.25rem 0 .6rem; font-variant-numeric:tabular-nums; }
+#session-feedback { color:var(--muted); font-size:.84rem; }
+#session-feedback:not(:empty) { margin-top:.4rem; }
+#reserve-session:disabled { opacity:.65; cursor:default; }

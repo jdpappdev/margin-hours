@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clock, formatCommitments, minutes, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { clock, formatCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
 
 test('exported commitments can be pasted back with their names and times intact', () => {
   const blocks = [
@@ -87,4 +87,17 @@ test('reserves preparation and recovery independently', () => {
     { start: 680, end: 720, busy: false }
   ]);
   assert.deepEqual(reserveBuffers(parts, 0, 0), parts);
+});
+
+test('suggests the earliest full focus session within usable time', () => {
+  const openings = [
+    { start: 780, end: 870, busy: false },
+    { start: 540, end: 560, busy: false },
+    { start: 560, end: 570, busy: false, buffer: true },
+    { start: 600, end: 660, busy: false }
+  ];
+  assert.deepEqual(nextFocusSession(openings, 60), { start: 600, end: 660 });
+  assert.equal(nextFocusSession(openings, 91), null);
+  assert.equal(nextFocusSession(openings, 0), null);
+  assert.equal(nextFocusSession([], 30), null);
 });

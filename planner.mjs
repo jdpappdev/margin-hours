@@ -79,3 +79,11 @@ export function reserveBuffers(parts, before, after = before) {
     return pieces;
   });
 }
+
+export function nextFocusSession(openings, minimum) {
+  if (!Number.isInteger(minimum) || minimum < 1) return null;
+  const first = openings
+    .filter(part => !part.busy && !part.buffer && part.end - part.start >= minimum)
+    .reduce((earliest, part) => !earliest || part.start < earliest.start ? part : earliest, null);
+  return first ? { start: first.start, end: first.start + minimum } : null;
+}
