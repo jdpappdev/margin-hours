@@ -65,12 +65,12 @@ export function segments(start, end, blocks) {
   return result;
 }
 
-export function reserveBuffers(parts, buffer) {
-  if (buffer === 0) return parts;
+export function reserveBuffers(parts, before, after = before) {
+  if (before === 0 && after === 0) return parts;
   return parts.flatMap((part, index) => {
     if (part.busy) return [part];
-    const start = parts[index - 1]?.busy ? Math.min(part.end, part.start + buffer) : part.start;
-    const end = parts[index + 1]?.busy ? Math.max(start, part.end - buffer) : part.end;
+    const start = parts[index - 1]?.busy ? Math.min(part.end, part.start + after) : part.start;
+    const end = parts[index + 1]?.busy ? Math.max(start, part.end - before) : part.end;
     if (start === end) return [{ ...part, buffer: true }];
     const pieces = [];
     if (start > part.start) pieces.push({ ...part, end: start, buffer: true });

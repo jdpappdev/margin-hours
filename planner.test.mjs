@@ -76,3 +76,15 @@ test('overlapping buffers consume a short gap once', () => {
     { start: 615, end: 720, busy: true }
   ]);
 });
+
+test('reserves preparation and recovery independently', () => {
+  const parts = segments(540, 720, [{ start: 600, end: 660 }]);
+  assert.deepEqual(reserveBuffers(parts, 5, 20), [
+    { start: 540, end: 595, busy: false },
+    { start: 595, end: 600, busy: false, buffer: true },
+    { start: 600, end: 660, busy: true },
+    { start: 660, end: 680, busy: false, buffer: true },
+    { start: 680, end: 720, busy: false }
+  ]);
+  assert.deepEqual(reserveBuffers(parts, 0, 0), parts);
+});

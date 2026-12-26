@@ -2,7 +2,7 @@ import { clock, formatCommitments, minutes, overlappingCommitments, parseCommitm
 
 const key = 'margin-hours-plan-v1';
 const sample = {
-  start: 540, end: 1020, minimum: 60, buffer: 10,
+  start: 540, end: 1020, minimum: 60, buffer: 10, bufferAfter: 10,
   blocks: [{ title: 'Team sync', start: 570, end: 615 }, { title: 'Lunch', start: 720, end: 765 }, { title: 'Project review', start: 870, end: 930 }]
 };
 const $ = id => document.getElementById(id);
@@ -26,7 +26,9 @@ function load() {
         && saved.blocks.every(item => item && typeof item.title === 'string' && validRange(item.start, item.end))) {
       const buffer = Number.isInteger(saved.buffer) && saved.buffer >= 0 && saved.buffer <= 120
         ? saved.buffer : 0;
-      return { ...saved, buffer };
+      const bufferAfter = Number.isInteger(saved.bufferAfter) && saved.bufferAfter >= 0 && saved.bufferAfter <= 120
+        ? saved.bufferAfter : buffer;
+      return { ...saved, buffer, bufferAfter };
     }
   } catch {
     $('storage').textContent = 'Browser storage could not be read.';
@@ -37,6 +39,7 @@ const plan = load();
 for (const name of ['start', 'end']) day.elements[name].value = clock(plan[name]);
 day.elements.minimum.value = plan.minimum;
 day.elements.buffer.value = plan.buffer;
+day.elements.bufferAfter.value = plan.bufferAfter;
 
 function save() {
   try {
@@ -128,7 +131,7 @@ downloadSchedule.onclick = () => {
 function render() {
   downloadSchedule.disabled = plan.blocks.length === 0;
   const rawParts = segments(plan.start, plan.end, plan.blocks);
-  const parts = reserveBuffers(rawParts, plan.buffer);
+  const parts = reserveBuffers(rawParts, plan.buffer, plan.bufferAfter);
   const openings = parts.filter(part => !part.busy && !part.buffer);
   const fits = openings.filter(part => duration(part) >= plan.minimum);
   matchingWindows = fits.map(part => range(part) + ' (' + duration(part) + ' min)').join('\n');
@@ -220,7 +223,8 @@ day.addEventListener('submit', event => {
     return;
   }
   Object.assign(plan, {
-    start, end, minimum: day.elements.minimum.valueAsNumber, buffer: day.elements.buffer.valueAsNumber
+    start, end, minimum: day.elements.minimum.valueAsNumber,
+    buffer: day.elements.buffer.valueAsNumber, bufferAfter: day.elements.bufferAfter.valueAsNumber
   });
   save();
   render();

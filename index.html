@@ -34,7 +34,7 @@
 <form id="day">
 <div class="pair"><label>Day starts<input name="start" type="time" required></label><label>Day ends<input name="end" type="time" required></label></div>
 <label>Focus time needed (minutes)<input name="minimum" type="number" min="1" max="1439" required></label>
-<label>Buffer before and after each commitment (minutes)<input name="buffer" type="number" min="0" max="120" required></label>
+<div class="pair"><label>Preparation before (minutes)<input name="buffer" type="number" min="0" max="120" required></label><label>Recovery after (minutes)<input name="bufferAfter" type="number" min="0" max="120" required></label></div>
 <button class="secondary">Update day</button>
 </form>
 <h3>Fixed commitments</h3><p id="overlap-status" role="status"></p><ul id="blocks"></ul>
