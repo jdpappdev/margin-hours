@@ -67,15 +67,17 @@ const matchingOnly = $('matching-only');
 let matchingWindows = '';
 let nextSession = null;
 
-$('reserve-session').onclick = () => {
-  if (!nextSession) return;
-  const entry = { title: 'Focus session', ...nextSession };
+function reserveSession(session) {
+  if (!session) return;
+  const entry = { title: $('session-name').value.trim() || 'Focus session', ...session };
   plan.blocks.push(entry);
   plan.blocks.sort((a, b) => a.start - b.start);
   save();
   render();
   $('session-feedback').textContent = 'Reserved ' + range(entry) + '. Edit or remove it under fixed commitments.';
-};
+}
+
+$('reserve-session').onclick = () => reserveSession(nextSession);
 
 function filterWindows() {
   for (const row of $('windows').querySelectorAll('.short-window')) {
@@ -179,6 +181,15 @@ function render() {
     const isShort = minutes < plan.minimum;
     const row = item($('windows'), range(part), minutes + ' min' + (isShort ? ' · too short' : ' · fits'));
     row.classList.toggle('short-window', isShort);
+    if (!isShort) {
+      const reserve = document.createElement('button');
+      reserve.type = 'button';
+      reserve.className = 'secondary reserve-window';
+      reserve.textContent = 'Reserve';
+      reserve.setAttribute('aria-label', 'Reserve ' + range(part));
+      reserve.onclick = () => reserveSession({ start: part.start, end: part.start + plan.minimum });
+      row.append(reserve);
+    }
   }
   filterWindows();
   $('blocks').replaceChildren();
