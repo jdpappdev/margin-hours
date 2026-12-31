@@ -8,6 +8,16 @@ export function clock(value) {
   return [Math.floor(value / 60), value % 60].map(part => String(part).padStart(2, '0')).join(':');
 }
 
+export function shiftDate(date, days) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isInteger(days)) return null;
+  const value = new Date(date + 'T00:00:00Z');
+  if (!Number.isFinite(value.getTime()) || value.toISOString().slice(0, 10) !== date) return null;
+  value.setUTCDate(value.getUTCDate() + days);
+  if (!Number.isFinite(value.getTime())) return null;
+  const result = value.toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(result) ? result : null;
+}
+
 export function parseCommitments(text) {
   const blocks = [];
   const lines = text.split(/\r\n?|\n/);

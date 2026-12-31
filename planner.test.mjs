@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments, shiftDate } from './planner.mjs';
+
+test('moves between calendar days across month and leap-year boundaries', () => {
+  assert.equal(shiftDate('2026-12-31', 1), '2027-01-01');
+  assert.equal(shiftDate('2028-03-01', -1), '2028-02-29');
+  assert.equal(shiftDate('2027-02-29', 1), null);
+  assert.equal(shiftDate('', 1), null);
+});
 
 test('exported commitments can be pasted back with their names and times intact', () => {
   const blocks = [

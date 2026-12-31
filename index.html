@@ -15,6 +15,13 @@
 <section class="intro"><h1>Find the open hours.</h1><p>Add the things already on your schedule. See where focused work actually fits.</p></section>
 <div class="layout">
 <section class="board" aria-labelledby="map-title">
+<div class="date-nav">
+<button id="previous-day" type="button" class="secondary" aria-label="Previous day">←</button>
+<label>Planning date <input id="plan-date" type="date" required></label>
+<button id="next-day" type="button" class="secondary" aria-label="Next day">→</button>
+<button id="today" type="button" class="secondary">Today</button>
+</div>
+<p id="date-feedback" role="status"></p>
 <div class="board-head"><h2 id="map-title">Your day in time</h2><span id="total"></span></div>
 <dl class="metrics">
 <div><dt>Usable time</dt><dd id="usable"></dd></div>

@@ -10,7 +10,7 @@ Use Node.js 20 or newer. No dependencies to install.
 npm start
 ```
 
-Open http://127.0.0.1:4587. The sample day is editable. The planner covers a single day and uses 24-hour times. Changes are saved on the current browser origin. The app makes no external requests.
+Open http://127.0.0.1:4587. The sample day is editable. Use the date picker or arrow buttons to plan different days. Each date is saved separately on the current browser origin. The planner uses 24-hour times and makes no external requests.
 
 Set preparation and recovery minutes independently to reserve time before and after commitments. The timeline shows reserved time as striped sections, and focus windows use only the time left. Set either value to zero to disable that buffer.
 

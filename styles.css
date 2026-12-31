@@ -13,6 +13,10 @@ h1 { font-size:clamp(2.7rem,8vw,6rem); line-height:1; letter-spacing:-.055em; }
 .layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:clamp(1rem,3vw,2rem); align-items:start; }
 .board,.controls { padding:clamp(1rem,3vw,2rem); border:1px solid var(--line); background:#fffcf4; border-radius:14px; min-width:0; }
 .board-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.35rem 1rem; }
+.date-nav { display:flex; align-items:end; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+.date-nav label { flex:1; min-width:10rem; }
+#date-feedback:empty { display:none; }
+#date-feedback { color:var(--muted); font-size:.84rem; margin-bottom:.5rem; }
 .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; margin:1rem 0; }
 .metrics div { background:#ecf0e7; padding:.65rem .8rem; border-radius:6px; }
 .metrics dt { font-size:.84rem; color:var(--muted); }

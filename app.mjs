@@ -1,6 +1,10 @@
-import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments, shiftDate } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
+const datedKey = 'margin-hours-days-v2';
+const localDate = (value = new Date()) => value.getFullYear() + '-' + String(value.getMonth() + 1).padStart(2, '0') + '-' + String(value.getDate()).padStart(2, '0');
+const todayDate = localDate();
+let selectedDate = todayDate;
 const sample = {
   start: 540, end: 1020, minimum: 60, buffer: 10, bufferAfter: 10,
   blocks: [{ title: 'Team sync', start: 570, end: 615 }, { title: 'Lunch', start: 720, end: 765 }, { title: 'Project review', start: 870, end: 930 }]
@@ -18,9 +22,10 @@ const undoStatus = $('undo-status');
 function validRange(start, end) {
   return Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end && end < 1440;
 }
-function load() {
+function load(date = selectedDate) {
   try {
-    const saved = JSON.parse(localStorage.getItem(key));
+    const days = JSON.parse(localStorage.getItem(datedKey) || '{}');
+    const saved = days[date] ?? (date === todayDate && Object.keys(days).length === 0 ? JSON.parse(localStorage.getItem(key)) : null);
     if (saved && validRange(saved.start, saved.end) && Number.isInteger(saved.minimum)
         && saved.minimum >= 1 && saved.minimum <= 1439 && Array.isArray(saved.blocks)
         && saved.blocks.every(item => item && typeof item.title === 'string' && validRange(item.start, item.end))) {
@@ -33,22 +38,53 @@ function load() {
   } catch {
     $('storage').textContent = 'Browser storage could not be read.';
   }
-  return structuredClone(sample);
+  return date === todayDate ? structuredClone(sample) : { ...structuredClone(sample), blocks: [] };
 }
-const plan = load();
-for (const name of ['start', 'end']) day.elements[name].value = clock(plan[name]);
-day.elements.minimum.value = plan.minimum;
-day.elements.buffer.value = plan.buffer;
-day.elements.bufferAfter.value = plan.bufferAfter;
+let plan = load();
+function fillDay() {
+  for (const name of ['start', 'end']) day.elements[name].value = clock(plan[name]);
+  day.elements.minimum.value = plan.minimum;
+  day.elements.buffer.value = plan.buffer;
+  day.elements.bufferAfter.value = plan.bufferAfter;
+  $('plan-date').value = selectedDate;
+}
+fillDay();
 
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify(plan));
+    const days = JSON.parse(localStorage.getItem(datedKey) || '{}');
+    days[selectedDate] = plan;
+    localStorage.setItem(datedKey, JSON.stringify(days));
     $('storage').textContent = 'Saved in this browser.';
   } catch {
     $('storage').textContent = 'Browser storage is unavailable. Changes last until you close or reload this page.';
   }
 }
+
+function changeDate(date) {
+  if (!date || !shiftDate(date, 0)) {
+    $('plan-date').value = selectedDate;
+    return;
+  }
+  if (date === selectedDate) return;
+  save();
+  selectedDate = date;
+  plan = load(date);
+  lastRemoved = null;
+  undoRemove.hidden = true;
+  undoStatus.textContent = '';
+  resetBlockForm();
+  paste.reset();
+  feedback.textContent = '';
+  fillDay();
+  calendarDate.value = selectedDate;
+  render();
+  $('date-feedback').textContent = 'Showing ' + date + '.';
+}
+$('plan-date').addEventListener('change', event => changeDate(event.target.value));
+$('previous-day').onclick = () => changeDate(shiftDate(selectedDate, -1));
+$('next-day').onclick = () => changeDate(shiftDate(selectedDate, 1));
+$('today').onclick = () => changeDate(localDate());
 
 function item(list, title, detail) {
   const row = document.createElement('li');
@@ -146,8 +182,7 @@ downloadSchedule.onclick = () => {
 };
 
 const calendarDate = $('calendar-date');
-const today = new Date();
-calendarDate.value = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+calendarDate.value = selectedDate;
 $('download-calendar').onclick = () => {
   try {
     const content = calendarFile(plan.blocks, calendarDate.value);
