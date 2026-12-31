@@ -1,4 +1,4 @@
-import { clock, formatCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const sample = {
@@ -131,18 +131,37 @@ $('cancel-edit').onclick = () => {
   feedback.textContent = 'Edit canceled.';
 };
 
-downloadSchedule.onclick = () => {
-  const blob = new Blob([formatCommitments(plan.blocks) + '\n'], { type: 'text/plain;charset=utf-8' });
+function downloadFile(content, type, filename) {
+  const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'margin-hours-commitments.txt';
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+downloadSchedule.onclick = () => {
+  downloadFile(formatCommitments(plan.blocks) + '\n', 'text/plain;charset=utf-8', 'margin-hours-commitments.txt');
+};
+
+const calendarDate = $('calendar-date');
+const today = new Date();
+calendarDate.value = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+$('download-calendar').onclick = () => {
+  try {
+    const content = calendarFile(plan.blocks, calendarDate.value);
+    downloadFile(content, 'text/calendar;charset=utf-8', 'margin-hours-' + calendarDate.value + '.ics');
+    $('calendar-feedback').textContent = 'Calendar file prepared for ' + calendarDate.value + '.';
+  } catch (error) {
+    $('calendar-feedback').textContent = error.message;
+    calendarDate.focus();
+  }
 };
 
 function render() {
   downloadSchedule.disabled = plan.blocks.length === 0;
+  $('download-calendar').disabled = plan.blocks.length === 0;
   const rawParts = segments(plan.start, plan.end, plan.blocks);
   const parts = reserveBuffers(rawParts, plan.buffer, plan.bufferAfter);
   const openings = parts.filter(part => !part.busy && !part.buffer);

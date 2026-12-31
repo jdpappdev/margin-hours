@@ -61,6 +61,11 @@
 <details class="paste-panel">
 <summary>Import or export commitments</summary>
 <button id="download-schedule" class="secondary" type="button" disabled>Download commitments (.txt)</button>
+<div class="calendar-export">
+<label>Calendar date <input id="calendar-date" type="date" required></label>
+<button id="download-calendar" class="secondary" type="button" disabled>Download calendar (.ics)</button>
+<p id="calendar-feedback" role="status"></p>
+</div>
 <form id="paste">
 <label>Commitments, one per line
 <textarea name="schedule" rows="4" aria-describedby="paste-help paste-feedback" required placeholder="09:30–10:15 Team sync&#10;12:00–12:45 Lunch"></textarea>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clock, formatCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
 
 test('exported commitments can be pasted back with their names and times intact', () => {
   const blocks = [
@@ -100,4 +100,20 @@ test('suggests the earliest full focus session within usable time', () => {
   assert.equal(nextFocusSession(openings, 91), null);
   assert.equal(nextFocusSession(openings, 0), null);
   assert.equal(nextFocusSession([], 30), null);
+});
+
+test('exports dated calendar events with escaped text and stable identifiers', () => {
+  const blocks = [{ title: 'Review, plan; notes', start: 540, end: 600 }];
+  const stamp = new Date('2026-12-31T01:00:00Z');
+  const file = calendarFile(blocks, '2027-01-02', stamp);
+  assert.match(file, /DTSTART:20270102T090000\r\nDTEND:20270102T100000/);
+  assert.ok(file.includes('SUMMARY:Review\\, plan\\; notes'));
+  assert.equal(file, calendarFile(blocks, '2027-01-02', stamp));
+  assert.throws(() => calendarFile(blocks, '2027-02-30', stamp));
+});
+
+test('folds long calendar lines at UTF-8 byte boundaries', () => {
+  const file = calendarFile([{ title: 'é'.repeat(70), start: 0, end: 30 }], '2027-01-02');
+  assert.ok(file.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
+  assert.ok(file.replace(/\r\n /g, '').includes('SUMMARY:' + 'é'.repeat(70)));
 });

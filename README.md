@@ -22,6 +22,8 @@ After removing a commitment, **Undo removal** restores its original name and tim
 
 Open **Import or export commitments** to download your commitments as a text file or paste a list into the planner. Use one commitment per line, such as `09:30–10:15 Team sync`. Pasting adds to your current list. If a line needs fixing, the app gives its line number and leaves the schedule unchanged. The text file contains commitment names and times. Day settings stay in your browser.
 
+Choose a calendar date and download an `.ics` file to import the commitments into a calendar app. Times are floating local times, so select the intended date and check the calendar's time zone when importing.
+
 Use **Reserve this session** to add the earliest fitting focus session to fixed commitments, or reserve a different fitting window from the list. Enter a session name first if desired. You can edit or remove it like any other commitment.
 
 Use **Copy matching windows** to share the ranges that fit your focus session as plain text. The export contains times and durations only. If the browser blocks clipboard access, the app selects the text for manual copying.

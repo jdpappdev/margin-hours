@@ -72,6 +72,8 @@ button.remove { flex:none; background:transparent; color:var(--ink); font-size:.
 .next-session h3 { margin:0; }
 .next-session label { margin-bottom:.6rem; }
 .reserve-window { min-height:36px; font-size:.8rem; }
+.calendar-export { display:grid; gap:.5rem; margin-top:.75rem; }
+#calendar-feedback { color:var(--muted); font-size:.84rem; }
 #windows li { flex-wrap:wrap; }
 #next-session-time { margin:.25rem 0 .6rem; font-variant-numeric:tabular-nums; }
 #session-feedback { color:var(--muted); font-size:.84rem; }

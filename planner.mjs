@@ -87,3 +87,39 @@ export function nextFocusSession(openings, minimum) {
     .reduce((earliest, part) => !earliest || part.start < earliest.start ? part : earliest, null);
   return first ? { start: first.start, end: first.start + minimum } : null;
 }
+
+export function calendarFile(blocks, date, stamp = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Choose a valid calendar date.');
+  const parsed = new Date(date + 'T00:00:00Z');
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    throw new Error('Choose a valid calendar date.');
+  }
+  const escape = value => value.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+  const day = date.replaceAll('-', '');
+  const time = value => clock(value).replace(':', '') + '00';
+  const created = stamp.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Margin Hours//Day Planner//EN'];
+  for (const [index, block] of blocks.entries()) {
+    // A stable identifier makes repeated exports of the same plan recognizable.
+    let hash = 2166136261;
+    for (const char of block.title + '|' + block.start + '|' + block.end + '|' + index) {
+      hash = Math.imul(hash ^ char.codePointAt(0), 16777619) >>> 0;
+    }
+    lines.push('BEGIN:VEVENT', 'UID:' + day + '-' + hash.toString(16) + '@margin-hours.local',
+      'DTSTAMP:' + created, 'DTSTART:' + day + 'T' + time(block.start),
+      'DTEND:' + day + 'T' + time(block.end), 'SUMMARY:' + escape(block.title), 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  const encoder = new TextEncoder();
+  const fold = line => {
+    let result = '', size = 0;
+    for (const char of line) {
+      const bytes = encoder.encode(char).length;
+      if (size + bytes > 75) { result += '\r\n '; size = 1; }
+      result += char;
+      size += bytes;
+    }
+    return result;
+  };
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
