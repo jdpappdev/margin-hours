@@ -300,6 +300,34 @@ block.addEventListener('submit', event => {
   feedback.textContent = (wasEditing ? 'Updated ' : 'Added ') + title + '.';
 });
 
+function addCommitments(blocks) {
+  plan.blocks = [...plan.blocks, ...blocks].sort((a, b) => a.start - b.start);
+  save();
+  render();
+  const count = blocks.length;
+  return 'Added ' + count + (count === 1 ? ' commitment.' : ' commitments.');
+}
+
+$('import-file').addEventListener('change', async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  const status = $('file-feedback');
+  if (!file) return;
+  status.textContent = '';
+  input.disabled = true;
+  try {
+    if (file.size > 1024 * 1024) throw new Error('Choose a text file smaller than 1 MB.');
+    const result = parseCommitments((await file.text()).replace(/^\uFEFF/, ''));
+    if (result.error) throw new Error(result.error);
+    status.textContent = addCommitments(result.blocks);
+  } catch (error) {
+    status.textContent = error.message || 'The file could not be read.';
+  } finally {
+    input.value = '';
+    input.disabled = false;
+  }
+});
+
 paste.addEventListener('submit', event => {
   event.preventDefault();
   const input = paste.elements.schedule;
@@ -311,13 +339,9 @@ paste.addEventListener('submit', event => {
     input.focus();
     return;
   }
-  plan.blocks = [...plan.blocks, ...result.blocks].sort((a, b) => a.start - b.start);
-  save();
-  render();
+  status.textContent = addCommitments(result.blocks);
   paste.reset();
   input.removeAttribute('aria-invalid');
-  const count = result.blocks.length;
-  status.textContent = 'Added ' + count + (count === 1 ? ' commitment.' : ' commitments.');
 });
 
 paste.elements.schedule.addEventListener('input', () => {

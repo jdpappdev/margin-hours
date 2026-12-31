@@ -60,6 +60,10 @@
 <p id="feedback" role="status"></p>
 <details class="paste-panel">
 <summary>Import or export commitments</summary>
+<label class="file-import">Import commitments (.txt)
+<input id="import-file" type="file" accept=".txt,text/plain" aria-describedby="file-feedback">
+</label>
+<p id="file-feedback" role="status"></p>
 <button id="download-schedule" class="secondary" type="button" disabled>Download commitments (.txt)</button>
 <div class="calendar-export">
 <label>Calendar date <input id="calendar-date" type="date" required></label>
