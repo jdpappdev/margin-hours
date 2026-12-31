@@ -22,7 +22,7 @@ After removing a commitment, **Undo removal** restores its original name and tim
 
 Open **Import or export commitments** to download your commitments as a text file or paste a list into the planner. Use one commitment per line, such as `09:30–10:15 Team sync`. Pasting adds to your current list. If a line needs fixing, the app gives its line number and leaves the schedule unchanged. The text file contains commitment names and times. Day settings stay in your browser.
 
-You can also import a previously downloaded text file up to 1 MB. Import adds commitments to the current day and rejects the entire file if a line is invalid.
+You can also import a previously downloaded text file up to 1 MB. Import adds commitments to the current day and rejects the entire file if a line is invalid. File and pasted imports skip commitments with the same times and name, ignoring name capitalization.
 
 Choose a calendar date and download an `.ics` file to import the commitments into a calendar app. Times are floating local times, so select the intended date and check the calendar's time zone when importing.
 

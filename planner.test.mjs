@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, formatCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
 
 test('exported commitments can be pasted back with their names and times intact', () => {
   const blocks = [
@@ -9,6 +9,20 @@ test('exported commitments can be pasted back with their names and times intact'
   ];
   assert.deepEqual(parseCommitments(formatCommitments(blocks) + '\n'), { blocks });
   assert.equal(formatCommitments([]), '');
+});
+
+test('imports skip exact time and name duplicates, including repeats within a batch', () => {
+  const existing = [{ title: 'Lunch', start: 720, end: 750 }];
+  const incoming = [
+    { title: ' lunch ', start: 720, end: 750 },
+    { title: 'Lunch', start: 750, end: 780 },
+    { title: 'LUNCH', start: 750, end: 780 }
+  ];
+  const result = mergeCommitments(existing, incoming);
+  assert.equal(result.added, 1);
+  assert.equal(result.skipped, 2);
+  assert.equal(result.blocks.length, 2);
+  assert.equal(existing.length, 1);
 });
 
 test('flags nested and simultaneous commitments but allows back-to-back bookings', () => {

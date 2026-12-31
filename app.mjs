@@ -1,4 +1,4 @@
-import { calendarFile, clock, formatCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const sample = {
@@ -301,11 +301,13 @@ block.addEventListener('submit', event => {
 });
 
 function addCommitments(blocks) {
-  plan.blocks = [...plan.blocks, ...blocks].sort((a, b) => a.start - b.start);
+  const result = mergeCommitments(plan.blocks, blocks);
+  plan.blocks = result.blocks;
   save();
   render();
-  const count = blocks.length;
-  return 'Added ' + count + (count === 1 ? ' commitment.' : ' commitments.');
+  const count = result.added;
+  return 'Added ' + count + (count === 1 ? ' commitment.' : ' commitments.')
+    + (result.skipped ? ' Skipped ' + result.skipped + ' duplicate' + (result.skipped === 1 ? '.' : 's.') : '');
 }
 
 $('import-file').addEventListener('change', async event => {

@@ -30,6 +30,20 @@ export function formatCommitments(blocks) {
   return blocks.map(({ start, end, title }) => clock(start) + '–' + clock(end) + ' ' + title).join('\n');
 }
 
+export function mergeCommitments(existing, incoming) {
+  const signature = block => JSON.stringify([block.start, block.end, block.title.trim().toLowerCase()]);
+  const seen = new Set(existing.map(signature));
+  const added = [];
+  let skipped = 0;
+  for (const block of incoming) {
+    const key = signature(block);
+    if (seen.has(key)) { skipped++; continue; }
+    seen.add(key);
+    added.push(block);
+  }
+  return { blocks: [...existing, ...added].sort((a, b) => a.start - b.start), added: added.length, skipped };
+}
+
 export function overlappingCommitments(blocks) {
   const sorted = blocks.map((block, index) => ({ ...block, index })).sort((a, b) => a.start - b.start);
   const conflicts = new Set();
