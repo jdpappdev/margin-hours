@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate } from './planner.mjs';
+import { calendarFile, clock, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
+
+test('summarizes focus capacity and lists Monday through Sunday across years', () => {
+  assert.deepEqual(weekDates('2027-01-01'), ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31',
+    '2027-01-01', '2027-01-02', '2027-01-03']);
+  assert.deepEqual(focusCapacity({ start: 540, end: 720, minimum: 30, buffer: 10, bufferAfter: 10,
+    notBefore: 570, blocks: [{ start: 600, end: 660 }] }), { minutes: 70, windows: 1 });
+  assert.equal(focusCapacity(null), null);
+  assert.deepEqual(weekDates('invalid'), []);
+});
 
 test('clips focus suggestions at the earliest allowed start without changing commitments', () => {
   const parts = [{ start: 540, end: 600, busy: false }, { start: 600, end: 630, busy: true },

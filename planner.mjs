@@ -24,6 +24,28 @@ export function savedPlanDates(days, current) {
     && Array.isArray(days[date]?.blocks)).sort().reverse();
 }
 
+export function weekDates(date) {
+  if (!shiftDate(date, 0)) return [];
+  const weekday = new Date(date + 'T00:00:00Z').getUTCDay();
+  const monday = shiftDate(date, -((weekday + 6) % 7));
+  return monday ? Array.from({ length: 7 }, (_, index) => shiftDate(monday, index)).filter(Boolean) : [];
+}
+
+export function focusCapacity(plan) {
+  const validTime = value => Number.isInteger(value) && value >= 0 && value < 1440;
+  if (!plan || !validTime(plan.start) || !validTime(plan.end) || plan.start >= plan.end
+      || !Number.isInteger(plan.minimum) || plan.minimum < 1 || !Array.isArray(plan.blocks)
+      || !plan.blocks.every(block => block && validTime(block.start) && validTime(block.end) && block.start < block.end)) return null;
+  const buffer = value => Number.isInteger(value) && value >= 0 && value <= 120 ? value : 0;
+  const parts = markEarlierGaps(reserveBuffers(segments(plan.start, plan.end, plan.blocks),
+    buffer(plan.buffer), buffer(plan.bufferAfter ?? plan.buffer)), plan.notBefore);
+  const openings = parts.filter(part => !part.busy && !part.buffer && !part.earlier);
+  return {
+    minutes: openings.reduce((sum, part) => sum + part.end - part.start, 0),
+    windows: openings.filter(part => part.end - part.start >= plan.minimum).length
+  };
+}
+
 export function parseCommitments(text) {
   const blocks = [];
   const lines = text.split(/\r\n?|\n/);

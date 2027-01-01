@@ -67,6 +67,10 @@ input,button { font:inherit; border:1px solid var(--line); border-radius:6px; mi
 input { width:100%; min-width:0; color:var(--ink); background:white; }
 .paste-panel { margin-top:1rem; border-top:1px solid var(--line); padding-top:.75rem; }
 .paste-panel summary { cursor:pointer; font-weight:650; color:var(--green); }
+.week-panel { margin:.5rem 0 1rem; }
+.week-panel summary { cursor:pointer; color:var(--green); font-weight:650; }
+#week-days button { font-size:.84rem; }
+#week-days [aria-current="date"] { background:var(--green); color:white; }
 .paste-panel select { font:inherit; min-height:42px; padding:.4rem .55rem; border:1px solid var(--line); border-radius:6px; background:white; color:var(--ink); }
 #copy-day-button { margin-top:.5rem; }
 #copy-day-feedback { color:var(--muted); font-size:.84rem; }

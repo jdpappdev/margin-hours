@@ -1,4 +1,4 @@
-import { calendarFile, clock, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate } from './planner.mjs';
+import { calendarFile, clock, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -75,6 +75,28 @@ function refreshSavedDays() {
   if (!dates.length) select.add(new Option('No other saved days', ''));
   if (dates.includes(previous)) select.value = previous;
   $('copy-day-button').disabled = !dates.length;
+}
+
+function renderWeek() {
+  let days = {};
+  try { days = JSON.parse(localStorage.getItem(datedKey) || '{}') || {}; } catch { /* Storage unavailable. */ }
+  const list = $('week-days');
+  list.replaceChildren();
+  for (const date of weekDates(selectedDate)) {
+    const capacity = focusCapacity(date === selectedDate ? plan : days[date]);
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = new Date(date + 'T12:00:00Z').toLocaleDateString(undefined,
+      { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+    if (date === selectedDate) button.setAttribute('aria-current', 'date');
+    button.onclick = () => { changeDate(date); $('plan-date').focus(); };
+    const detail = document.createElement('small');
+    detail.textContent = capacity ? capacity.minutes + ' min available · ' + capacity.windows + ' fitting windows' : 'No saved plan';
+    row.append(button, detail);
+    list.append(row);
+  }
 }
 
 $('copy-day-button').onclick = () => {
@@ -221,6 +243,7 @@ $('download-calendar').onclick = () => {
 
 function render() {
   refreshSavedDays();
+  renderWeek();
   downloadSchedule.disabled = plan.blocks.length === 0;
   $('download-calendar').disabled = plan.blocks.length === 0;
   const rawParts = segments(plan.start, plan.end, plan.blocks);

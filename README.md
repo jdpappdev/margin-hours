@@ -12,6 +12,8 @@ npm start
 
 Open http://127.0.0.1:4587. The sample day is editable. Use the date picker or arrow buttons to plan different days. Each date is saved separately on the current browser origin. The planner uses 24-hour times and makes no external requests.
 
+Expand **Week at a glance** to compare saved days and open any date in the week. Availability respects each day's buffers and earliest focus start.
+
 Set preparation and recovery minutes independently to reserve time before and after commitments. The timeline shows reserved time as striped sections, and focus windows use only the time left. Set either value to zero to disable that buffer.
 
 Set **Earliest focus start** to exclude earlier gaps from focus suggestions, such as when planning the rest of today. Leave it blank to consider the whole day.
