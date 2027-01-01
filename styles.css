@@ -30,6 +30,9 @@ h3 { margin-top:1.25rem; font-size:1rem; }
 .legend { justify-content:flex-start; margin-top:1rem; }
 .legend span::before { content:""; display:inline-block; width:.75rem; height:.75rem; margin-right:.35rem; background:var(--fill); border-radius:2px; }
 .busy { --fill:var(--clay); } .fit { --fill:var(--green); } .free { --fill:var(--light); }
+.earlier { --fill:#c1beb3; }
+.legend [hidden] { display:none; }
+#earliest-help { color:var(--muted); font-size:.84rem; }
 .buffer { --fill:#e0caab; }
 .legend .buffer::before, #track .buffer { background:repeating-linear-gradient(135deg,#e0caab 0 4px,#ad8f66 4px 6px); }
 #track span { background:var(--fill); }

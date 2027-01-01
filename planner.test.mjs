@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate } from './planner.mjs';
+
+test('clips focus suggestions at the earliest allowed start without changing commitments', () => {
+  const parts = [{ start: 540, end: 600, busy: false }, { start: 600, end: 630, busy: true },
+    { start: 630, end: 720, busy: false }];
+  assert.deepEqual(markEarlierGaps(parts, 660), [parts[0], parts[1],
+    { start: 630, end: 660, busy: false, earlier: true }, { start: 660, end: 720, busy: false }]
+    .map((part, index) => index === 0 ? { ...part, earlier: true } : part));
+  assert.equal(markEarlierGaps(parts, null), parts);
+  assert.equal(parts[0].earlier, undefined);
+});
 
 test('lists other saved days newest first and ignores invalid entries', () => {
   assert.deepEqual(savedPlanDates({ '2027-01-01': { blocks: [] }, '2027-01-03': { blocks: [] },

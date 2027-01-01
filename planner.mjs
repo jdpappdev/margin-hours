@@ -118,6 +118,15 @@ export function nextFocusSession(openings, minimum) {
   return first ? { start: first.start, end: first.start + minimum } : null;
 }
 
+export function markEarlierGaps(parts, earliest) {
+  if (!Number.isInteger(earliest) || earliest < 0 || earliest >= 1440) return parts;
+  return parts.flatMap(part => {
+    if (part.busy || part.buffer || part.start >= earliest) return [part];
+    if (part.end <= earliest) return [{ ...part, earlier: true }];
+    return [{ ...part, end: earliest, earlier: true }, { ...part, start: earliest }];
+  });
+}
+
 export function calendarFile(blocks, date, stamp = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Choose a valid calendar date.');
   const parsed = new Date(date + 'T00:00:00Z');

@@ -28,7 +28,7 @@
 <div><dt>Longest stretch</dt><dd id="longest"></dd></div>
 </dl>
 <div id="track" aria-hidden="true"></div><div id="ticks" aria-hidden="true"></div>
-<div class="legend"><span class="busy">Fixed time</span><span class="buffer">Buffer</span><span class="fit">Fits your session</span><span class="free">Shorter gap</span></div>
+<div class="legend"><span class="busy">Fixed time</span><span class="buffer">Buffer</span><span class="fit">Fits your session</span><span class="free">Shorter gap</span><span class="earlier" id="earlier-legend" hidden>Before focus start</span></div>
 <h3>Focus windows</h3><p id="summary" role="status"></p>
 <label class="window-filter"><input id="matching-only" type="checkbox" aria-controls="windows">Show only windows that fit</label>
 <ul id="windows"></ul>
@@ -48,6 +48,8 @@
 <form id="day">
 <div class="pair"><label>Day starts<input name="start" type="time" required></label><label>Day ends<input name="end" type="time" required></label></div>
 <label>Focus time needed (minutes)<input name="minimum" type="number" min="1" max="1439" required></label>
+<label>Earliest focus start (optional)<input name="notBefore" type="time" aria-describedby="earliest-help"></label>
+<p id="earliest-help">Leave blank to consider the whole day.</p>
 <div class="pair"><label>Preparation before (minutes)<input name="buffer" type="number" min="0" max="120" required></label><label>Recovery after (minutes)<input name="bufferAfter" type="number" min="0" max="120" required></label></div>
 <button class="secondary">Update day</button>
 </form>

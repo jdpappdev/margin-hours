@@ -14,6 +14,8 @@ Open http://127.0.0.1:4587. The sample day is editable. Use the date picker or a
 
 Set preparation and recovery minutes independently to reserve time before and after commitments. The timeline shows reserved time as striped sections, and focus windows use only the time left. Set either value to zero to disable that buffer.
 
+Set **Earliest focus start** to exclude earlier gaps from focus suggestions, such as when planning the rest of today. Leave it blank to consider the whole day.
+
 Use **Edit** beside a commitment to move or rename it. Saving updates the timeline with the new times.
 
 Use **Copy from another day** to add commitments from a saved date to the current plan. Existing commitments remain in place and exact duplicates are skipped.

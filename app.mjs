@@ -1,4 +1,4 @@
-import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -33,7 +33,8 @@ function load(date = selectedDate) {
         ? saved.buffer : 0;
       const bufferAfter = Number.isInteger(saved.bufferAfter) && saved.bufferAfter >= 0 && saved.bufferAfter <= 120
         ? saved.bufferAfter : buffer;
-      return { ...saved, buffer, bufferAfter };
+      const notBefore = Number.isInteger(saved.notBefore) && saved.notBefore >= 0 && saved.notBefore < 1440 ? saved.notBefore : null;
+      return { ...saved, buffer, bufferAfter, notBefore };
     }
   } catch {
     $('storage').textContent = 'Browser storage could not be read.';
@@ -46,6 +47,7 @@ function fillDay() {
   day.elements.minimum.value = plan.minimum;
   day.elements.buffer.value = plan.buffer;
   day.elements.bufferAfter.value = plan.bufferAfter;
+  day.elements.notBefore.value = plan.notBefore == null ? '' : clock(plan.notBefore);
   $('plan-date').value = selectedDate;
 }
 fillDay();
@@ -222,8 +224,9 @@ function render() {
   downloadSchedule.disabled = plan.blocks.length === 0;
   $('download-calendar').disabled = plan.blocks.length === 0;
   const rawParts = segments(plan.start, plan.end, plan.blocks);
-  const parts = reserveBuffers(rawParts, plan.buffer, plan.bufferAfter);
-  const openings = parts.filter(part => !part.busy && !part.buffer);
+  const parts = markEarlierGaps(reserveBuffers(rawParts, plan.buffer, plan.bufferAfter), plan.notBefore);
+  const openings = parts.filter(part => !part.busy && !part.buffer && !part.earlier);
+  $('earlier-legend').hidden = !parts.some(part => part.earlier);
   const fits = openings.filter(part => duration(part) >= plan.minimum);
   nextSession = nextFocusSession(openings, plan.minimum);
   $('next-session-time').textContent = nextSession
@@ -241,7 +244,8 @@ function render() {
   $('longest').textContent = openings.reduce((max, part) => Math.max(max, duration(part)), 0) + ' min';
   $('track').replaceChildren(...parts.map(part => {
     const bar = document.createElement('span');
-    bar.className = part.busy ? 'busy' : part.buffer ? 'buffer' : fits.includes(part) ? 'fit' : 'free';
+    bar.className = part.busy ? 'busy' : part.buffer ? 'buffer' : part.earlier ? 'earlier' : fits.includes(part) ? 'fit' : 'free';
+    if (part.earlier) bar.title = 'Before earliest focus start';
     bar.style.flex = String(duration(part));
     return bar;
   }));
@@ -330,7 +334,8 @@ day.addEventListener('submit', event => {
   }
   Object.assign(plan, {
     start, end, minimum: day.elements.minimum.valueAsNumber,
-    buffer: day.elements.buffer.valueAsNumber, bufferAfter: day.elements.bufferAfter.valueAsNumber
+    buffer: day.elements.buffer.valueAsNumber, bufferAfter: day.elements.bufferAfter.valueAsNumber,
+    notBefore: day.elements.notBefore.value ? minutes(day.elements.notBefore.value) : null
   });
   save();
   render();
