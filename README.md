@@ -16,6 +16,8 @@ Set preparation and recovery minutes independently to reserve time before and af
 
 Use **Edit** beside a commitment to move or rename it. Saving updates the timeline with the new times.
 
+Use **Copy from another day** to add commitments from a saved date to the current plan. Existing commitments remain in place and exact duplicates are skipped.
+
 The commitment list flags overlapping bookings. Back-to-back bookings are allowed, and overlapping minutes count only once on the timeline.
 
 After removing a commitment, **Undo removal** restores its original name and times. You can undo the most recent removal until you reload or close the page.

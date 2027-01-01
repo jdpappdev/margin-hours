@@ -1,4 +1,4 @@
-import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments, shiftDate } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -60,6 +60,29 @@ function save() {
     $('storage').textContent = 'Browser storage is unavailable. Changes last until you close or reload this page.';
   }
 }
+
+function refreshSavedDays() {
+  const select = $('copy-day');
+  let dates = [];
+  try {
+    dates = savedPlanDates(JSON.parse(localStorage.getItem(datedKey) || '{}'), selectedDate);
+  } catch { /* Storage may be unavailable. */ }
+  const previous = select.value;
+  select.replaceChildren();
+  for (const date of dates) select.add(new Option(date, date));
+  if (!dates.length) select.add(new Option('No other saved days', ''));
+  if (dates.includes(previous)) select.value = previous;
+  $('copy-day-button').disabled = !dates.length;
+}
+
+$('copy-day-button').onclick = () => {
+  const date = $('copy-day').value;
+  if (!date || date === selectedDate) return;
+  const source = load(date);
+  $('copy-day-feedback').textContent = source.blocks.length
+    ? addCommitments(source.blocks)
+    : 'That day has no commitments to copy.';
+};
 
 function changeDate(date) {
   if (!date || !shiftDate(date, 0)) {
@@ -195,6 +218,7 @@ $('download-calendar').onclick = () => {
 };
 
 function render() {
+  refreshSavedDays();
   downloadSchedule.disabled = plan.blocks.length === 0;
   $('download-calendar').disabled = plan.blocks.length === 0;
   const rawParts = segments(plan.start, plan.end, plan.blocks);

@@ -52,6 +52,12 @@
 <button class="secondary">Update day</button>
 </form>
 <h3>Fixed commitments</h3><p id="overlap-status" role="status"></p><ul id="blocks"></ul>
+<details class="paste-panel">
+<summary>Copy from another day</summary>
+<label>Saved day <select id="copy-day"></select></label>
+<button id="copy-day-button" class="secondary" type="button" disabled>Copy commitments</button>
+<p id="copy-day-feedback" role="status"></p>
+</details>
 <div class="undo-row">
 <p id="undo-status" role="status"></p>
 <button id="undo-remove" class="secondary" type="button" hidden>Undo removal</button>

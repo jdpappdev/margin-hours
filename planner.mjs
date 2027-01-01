@@ -18,6 +18,12 @@ export function shiftDate(date, days) {
   return /^\d{4}-\d{2}-\d{2}$/.test(result) ? result : null;
 }
 
+export function savedPlanDates(days, current) {
+  if (!days || typeof days !== 'object' || Array.isArray(days)) return [];
+  return Object.keys(days).filter(date => date !== current && shiftDate(date, 0)
+    && Array.isArray(days[date]?.blocks)).sort().reverse();
+}
+
 export function parseCommitments(text) {
   const blocks = [];
   const lines = text.split(/\r\n?|\n/);

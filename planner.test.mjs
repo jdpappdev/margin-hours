@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, segments, shiftDate } from './planner.mjs';
+import { calendarFile, clock, formatCommitments, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate } from './planner.mjs';
+
+test('lists other saved days newest first and ignores invalid entries', () => {
+  assert.deepEqual(savedPlanDates({ '2027-01-01': { blocks: [] }, '2027-01-03': { blocks: [] },
+    '2027-01-02': { blocks: [] }, invalid: { blocks: [] }, '2027-02-30': { blocks: [] } }, '2027-01-02'),
+  ['2027-01-03', '2027-01-01']);
+  assert.deepEqual(savedPlanDates(null, '2027-01-02'), []);
+});
 
 test('moves between calendar days across month and leap-year boundaries', () => {
   assert.equal(shiftDate('2026-12-31', 1), '2027-01-01');
