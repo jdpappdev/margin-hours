@@ -72,7 +72,7 @@ input { width:100%; min-width:0; color:var(--ink); background:white; }
 #week-days button { font-size:.84rem; }
 #week-days [aria-current="date"] { background:var(--green); color:white; }
 .paste-panel select { font:inherit; min-height:42px; padding:.4rem .55rem; border:1px solid var(--line); border-radius:6px; background:white; color:var(--ink); }
-#copy-day-button { margin-top:.5rem; }
+.copy-day-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin:.5rem 0; }
 #copy-day-feedback { color:var(--muted); font-size:.84rem; }
 #backup-download { margin:.6rem 0; }
 #backup-feedback { color:var(--muted); font-size:.84rem; }

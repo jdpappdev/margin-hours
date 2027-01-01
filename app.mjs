@@ -1,4 +1,4 @@
-import { calendarFile, clock, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -75,6 +75,7 @@ function refreshSavedDays() {
   if (!dates.length) select.add(new Option('No other saved days', ''));
   if (dates.includes(previous)) select.value = previous;
   $('copy-day-button').disabled = !dates.length;
+  $('copy-settings').disabled = !dates.length;
 }
 
 function renderWeek() {
@@ -106,6 +107,21 @@ $('copy-day-button').onclick = () => {
   $('copy-day-feedback').textContent = source.blocks.length
     ? addCommitments(source.blocks)
     : 'That day has no commitments to copy.';
+};
+
+$('copy-settings').onclick = () => {
+  const date = $('copy-day').value;
+  if (!date || date === selectedDate) return;
+  const updated = copyDaySettings(plan, load(date));
+  if (!updated) {
+    $('copy-day-feedback').textContent = 'Could not read settings for that day.';
+    return;
+  }
+  plan = updated;
+  fillDay();
+  save();
+  render();
+  $('copy-day-feedback').textContent = 'Copied settings from ' + date + '. Commitments were kept.';
 };
 
 function changeDate(date) {

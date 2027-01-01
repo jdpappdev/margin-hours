@@ -55,6 +55,17 @@ export function restoreMissingDays(existing, incoming) {
   return { days, added, skipped };
 }
 
+export function copyDaySettings(target, source) {
+  if (!focusCapacity(source)) return null;
+  const buffer = value => Number.isInteger(value) && value >= 0 && value <= 120 ? value : 0;
+  return {
+    ...target, start: source.start, end: source.end, minimum: source.minimum,
+    buffer: buffer(source.buffer), bufferAfter: buffer(source.bufferAfter ?? source.buffer),
+    notBefore: Number.isInteger(source.notBefore) && source.notBefore >= 0 && source.notBefore < 1440
+      ? source.notBefore : null
+  };
+}
+
 export function weekDates(date) {
   if (!shiftDate(date, 0)) return [];
   const weekday = new Date(date + 'T00:00:00Z').getUTCDay();

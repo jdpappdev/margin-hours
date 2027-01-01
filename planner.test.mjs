@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
+
+test('copies day settings without replacing commitments', () => {
+  const target = { start: 540, end: 1020, minimum: 60, blocks: [{ title: 'Lunch', start: 720, end: 750 }] };
+  const source = { start: 480, end: 960, minimum: 45, buffer: 5, bufferAfter: 10, notBefore: 600, blocks: [] };
+  const result = copyDaySettings(target, source);
+  assert.deepEqual(result, { ...target, start: 480, end: 960, minimum: 45, buffer: 5, bufferAfter: 10, notBefore: 600 });
+  assert.equal(target.start, 540);
+  assert.equal(copyDaySettings(target, null), null);
+});
 
 test('validates backups atomically and restores only missing dates', () => {
   const plan = { start: 540, end: 1020, minimum: 60, buffer: 10, bufferAfter: 5,
