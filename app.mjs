@@ -1,4 +1,4 @@
-import { calendarFile, clock, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
+import { calendarFile, clock, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -223,6 +223,42 @@ function downloadFile(content, type, filename) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+$('backup-download').onclick = () => {
+  try {
+    const days = JSON.parse(localStorage.getItem(datedKey) || '{}');
+    days[selectedDate] = plan;
+    downloadFile(JSON.stringify({ format: 'margin-hours-backup', version: 1, days }, null, 2),
+      'application/json', 'margin-hours-backup-' + selectedDate + '.json');
+    $('backup-feedback').textContent = 'Backup prepared.';
+  } catch {
+    $('backup-feedback').textContent = 'Could not read saved days for backup.';
+  }
+};
+
+$('backup-import').addEventListener('change', async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  if (!file) return;
+  const status = $('backup-feedback');
+  input.disabled = true;
+  try {
+    if (file.size > 5 * 1024 * 1024) throw new Error('Choose a backup smaller than 5 MB.');
+    const parsed = parseBackup(await file.text());
+    if (parsed.error) throw new Error(parsed.error);
+    const days = JSON.parse(localStorage.getItem(datedKey) || '{}');
+    days[selectedDate] = plan;
+    const result = restoreMissingDays(days, parsed.days);
+    localStorage.setItem(datedKey, JSON.stringify(result.days));
+    render();
+    status.textContent = 'Restored ' + result.added + ' days. Kept ' + result.skipped + ' existing dates unchanged.';
+  } catch (error) {
+    status.textContent = error.message || 'Could not restore the backup.';
+  } finally {
+    input.value = '';
+    input.disabled = false;
+  }
+});
 
 downloadSchedule.onclick = () => {
   downloadFile(formatCommitments(plan.blocks) + '\n', 'text/plain;charset=utf-8', 'margin-hours-commitments.txt');

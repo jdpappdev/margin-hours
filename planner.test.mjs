@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseCommitments, reserveBuffers, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
+import { calendarFile, clock, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
+
+test('validates backups atomically and restores only missing dates', () => {
+  const plan = { start: 540, end: 1020, minimum: 60, buffer: 10, bufferAfter: 5,
+    blocks: [{ title: 'Meeting', start: 600, end: 630 }] };
+  const backup = days => JSON.stringify({ format: 'margin-hours-backup', version: 1, days });
+  const parsed = parseBackup(backup({ '2027-01-01': plan, '2027-01-02': plan }));
+  assert.equal(parsed.days['2027-01-01'].blocks[0].title, 'Meeting');
+  const restored = restoreMissingDays({ '2027-01-01': { original: true } }, parsed.days);
+  assert.equal(restored.added, 1);
+  assert.equal(restored.skipped, 1);
+  assert.deepEqual(restored.days['2027-01-01'], { original: true });
+  assert.ok(parseBackup(backup({ '2027-01-01': plan, '2027-02-30': plan })).error);
+  assert.ok(parseBackup('{').error);
+});
 
 test('summarizes focus capacity and lists Monday through Sunday across years', () => {
   assert.deepEqual(weekDates('2027-01-01'), ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31',

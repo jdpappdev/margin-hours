@@ -14,6 +14,8 @@ Open http://127.0.0.1:4587. The sample day is editable. Use the date picker or a
 
 Expand **Week at a glance** to compare saved days and open any date in the week. Availability respects each day's buffers and earliest focus start.
 
+Use **Back up all days** to download a JSON backup. Restoring adds missing dates and leaves existing dates unchanged. Invalid backups are rejected before any dates are restored.
+
 Set preparation and recovery minutes independently to reserve time before and after commitments. The timeline shows reserved time as striped sections, and focus windows use only the time left. Set either value to zero to disable that buffer.
 
 Set **Earliest focus start** to exclude earlier gaps from focus suggestions, such as when planning the rest of today. Leave it blank to consider the whole day.

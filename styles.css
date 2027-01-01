@@ -74,6 +74,8 @@ input { width:100%; min-width:0; color:var(--ink); background:white; }
 .paste-panel select { font:inherit; min-height:42px; padding:.4rem .55rem; border:1px solid var(--line); border-radius:6px; background:white; color:var(--ink); }
 #copy-day-button { margin-top:.5rem; }
 #copy-day-feedback { color:var(--muted); font-size:.84rem; }
+#backup-download { margin:.6rem 0; }
+#backup-feedback { color:var(--muted); font-size:.84rem; }
 .paste-panel textarea { width:100%; font:inherit; font-weight:400; border:1px solid var(--line); border-radius:6px; padding:.45rem .55rem; resize:vertical; }
 #paste-help,#paste-feedback { color:var(--muted); font-size:.84rem; }
 #paste-feedback:empty { display:none; }

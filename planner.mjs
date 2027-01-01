@@ -24,6 +24,37 @@ export function savedPlanDates(days, current) {
     && Array.isArray(days[date]?.blocks)).sort().reverse();
 }
 
+export function parseBackup(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { return { error: 'This is not a valid JSON backup.' }; }
+  if (data?.format !== 'margin-hours-backup' || data.version !== 1 || !data.days
+      || typeof data.days !== 'object' || Array.isArray(data.days)) return { error: 'This is not a supported Margin Hours backup.' };
+  const validTime = n => Number.isInteger(n) && n >= 0 && n < 1440;
+  const validBuffer = n => Number.isInteger(n) && n >= 0 && n <= 120;
+  for (const [date, plan] of Object.entries(data.days)) {
+    if (!shiftDate(date, 0) || !plan || !validTime(plan.start) || !validTime(plan.end) || plan.start >= plan.end
+        || !Number.isInteger(plan.minimum) || plan.minimum < 1 || plan.minimum > 1439
+        || !validBuffer(plan.buffer) || !validBuffer(plan.bufferAfter)
+        || (plan.notBefore != null && !validTime(plan.notBefore)) || !Array.isArray(plan.blocks)
+        || !plan.blocks.every(b => b && typeof b.title === 'string' && b.title.trim().length > 0
+          && b.title.length <= 70 && validTime(b.start) && validTime(b.end) && b.start < b.end)) {
+      return { error: 'Invalid plan for ' + date + '. Nothing was restored.' };
+    }
+  }
+  return { days: data.days };
+}
+
+export function restoreMissingDays(existing, incoming) {
+  const days = { ...existing };
+  let added = 0, skipped = 0;
+  for (const [date, plan] of Object.entries(incoming)) {
+    if (Object.hasOwn(days, date)) { skipped++; continue; }
+    days[date] = plan;
+    added++;
+  }
+  return { days, added, skipped };
+}
+
 export function weekDates(date) {
   if (!shiftDate(date, 0)) return [];
   const weekday = new Date(date + 'T00:00:00Z').getUTCDay();
