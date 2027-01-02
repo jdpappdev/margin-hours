@@ -16,6 +16,8 @@ The planner reopens on the last selected date. Use **Today** to return to the cu
 
 Expand **Week at a glance** to compare saved days and open any date in the week. Availability respects each day's buffers and earliest focus start.
 
+Use **Find commitments across days** to search saved commitment names or dates and jump to the matching day.
+
 Use **Back up all days** to download a JSON backup. Restoring adds missing dates and leaves existing dates unchanged. Invalid backups are rejected before any dates are restored.
 
 Set preparation and recovery minutes independently to reserve time before and after commitments. The timeline shows reserved time as striped sections, and focus windows use only the time left. Set either value to zero to disable that buffer.

@@ -75,6 +75,22 @@ export function undoRepeatedDays(current, before, after, dates) {
   return { days, restored, skipped };
 }
 
+export function searchCommitments(days, currentDate, currentPlan, query) {
+  const term = String(query ?? '').trim().toLocaleLowerCase();
+  if (!term) return [];
+  const plans = { ...days, [currentDate]: currentPlan };
+  const matches = [];
+  for (const date of Object.keys(plans).sort()) {
+    if (!shiftDate(date, 0) || !Array.isArray(plans[date]?.blocks)) continue;
+    plans[date].blocks.forEach((block, index) => {
+      if (typeof block?.title === 'string' && (block.title.toLocaleLowerCase().includes(term) || date.includes(term))) {
+        matches.push({ date, index, title: block.title, start: block.start, end: block.end });
+      }
+    });
+  }
+  return matches.sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+}
+
 export function parseBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch { return { error: 'This is not a valid JSON backup.' }; }

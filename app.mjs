@@ -1,4 +1,4 @@
-import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, undoRepeatedDays, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, searchCommitments, segments, shiftDate, shouldSeedSample, undoRepeatedDays, weekDates } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -106,6 +106,36 @@ function renderWeek() {
     list.append(row);
   }
 }
+
+function renderSearch() {
+  const query = $('commitment-search').value.trim();
+  const list = $('search-results');
+  list.replaceChildren();
+  if (!query) { $('search-status').textContent = ''; return; }
+  let days = {};
+  try { days = JSON.parse(localStorage.getItem(datedKey) || '{}') || {}; } catch { /* Search the current day. */ }
+  const matches = searchCommitments(days, selectedDate, plan, query);
+  $('search-status').textContent = matches.length + (matches.length === 1 ? ' match.' : ' matches.')
+    + (matches.length > 100 ? ' Showing the first 100.' : '');
+  for (const match of matches.slice(0, 100)) {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = match.title;
+    button.setAttribute('aria-label', 'Open ' + match.title + ' on ' + match.date);
+    button.onclick = () => {
+      changeDate(match.date);
+      $('blocks').querySelectorAll('.edit')[match.index]?.focus();
+    };
+    const detail = document.createElement('small');
+    detail.textContent = match.date + ' · ' + range(match);
+    row.append(button, detail);
+    list.append(row);
+  }
+}
+
+$('commitment-search').addEventListener('input', renderSearch);
 
 $('copy-day-button').onclick = () => {
   const date = $('copy-day').value;
@@ -407,6 +437,7 @@ $('download-calendar').onclick = () => {
 function render() {
   refreshSavedDays();
   renderWeek();
+  renderSearch();
   downloadSchedule.disabled = plan.blocks.length === 0;
   $('download-calendar').disabled = plan.blocks.length === 0;
   const rawParts = segments(plan.start, plan.end, plan.blocks);

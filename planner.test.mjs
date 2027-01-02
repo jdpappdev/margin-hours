@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, undoRepeatedDays, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, searchCommitments, segments, shiftDate, shouldSeedSample, undoRepeatedDays, weekDates } from './planner.mjs';
+
+test('searches across saved dates using the current unsaved plan for its date', () => {
+  const days = { '2027-01-01': { blocks: [{ title: 'Team sync', start: 600, end: 630 }] },
+    '2027-01-02': { blocks: [{ title: 'Old', start: 600, end: 630 }] } };
+  const current = { blocks: [{ title: 'Team review', start: 720, end: 750 }] };
+  assert.deepEqual(searchCommitments(days, '2027-01-02', current, 'TEAM').map(m => m.title), ['Team sync', 'Team review']);
+  assert.equal(searchCommitments(days, '2027-01-02', current, '2027-01-02')[0].title, 'Team review');
+  assert.deepEqual(searchCommitments(days, '2027-01-02', current, ' '), []);
+});
 
 test('undoes repeat batches without overwriting days edited afterward', () => {
   const before = { '2027-01-01': { blocks: [] }, '2027-01-02': { blocks: [] } };
