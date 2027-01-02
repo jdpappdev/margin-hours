@@ -1,4 +1,4 @@
-import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -209,6 +209,39 @@ const copyButton = $('copy-windows');
 const matchingOnly = $('matching-only');
 let matchingWindows = '';
 let nextSession = null;
+let fittingWindows = [];
+const exactForm = $('exact-session');
+
+function updateExactStart() {
+  const window = fittingWindows[Number(exactForm.elements.window.value)];
+  const start = exactForm.elements.start;
+  const length = exactForm.elements.duration;
+  if (!window) {
+    start.value = '';
+    length.value = '';
+    return;
+  }
+  start.min = clock(window.start);
+  start.max = clock(window.end - plan.minimum);
+  start.value = clock(window.start);
+  length.min = plan.minimum;
+  length.max = window.end - window.start;
+  length.value = plan.minimum;
+}
+
+exactForm.elements.window.addEventListener('change', updateExactStart);
+exactForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const window = fittingWindows[Number(exactForm.elements.window.value)];
+  const session = fitSession(window, minutes(exactForm.elements.start.value),
+    exactForm.elements.duration.valueAsNumber, plan.minimum);
+  if (!session) {
+    $('exact-feedback').textContent = 'Choose a start and duration that fit within the selected window.';
+    return;
+  }
+  reserveSession(session);
+  $('exact-feedback').textContent = 'Reserved ' + range(session) + '.';
+});
 
 function reserveSession(session) {
   if (!session) return;
@@ -347,6 +380,14 @@ function render() {
   const openings = parts.filter(part => !part.busy && !part.buffer && !part.earlier);
   $('earlier-legend').hidden = !parts.some(part => part.earlier);
   const fits = openings.filter(part => duration(part) >= plan.minimum);
+  fittingWindows = fits;
+  const windowSelect = exactForm.elements.window;
+  windowSelect.replaceChildren();
+  fits.forEach((part, index) => windowSelect.add(new Option(range(part), String(index))));
+  $('reserve-exact').disabled = !fits.length;
+  windowSelect.disabled = !fits.length;
+  $('exact-feedback').textContent = fits.length ? '' : 'No fitting windows are available.';
+  updateExactStart();
   nextSession = nextFocusSession(openings, plan.minimum);
   $('next-session-time').textContent = nextSession
     ? range(nextSession) + ' · ' + duration(nextSession) + ' min'

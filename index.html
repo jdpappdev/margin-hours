@@ -41,6 +41,16 @@
 <p id="next-session-time"></p>
 <label>Session name <input id="session-name" maxlength="70" placeholder="Focus session"></label>
 <button id="reserve-session" type="button" disabled>Reserve this session</button>
+<details class="exact-time">
+<summary>Choose an exact time</summary>
+<form id="exact-session">
+<label>Available window <select name="window"></select></label>
+<div class="pair"><label>Session starts <input name="start" type="time" required></label>
+<label>Minutes <input name="duration" type="number" min="1" required></label></div>
+<button class="secondary" id="reserve-exact">Reserve selected time</button>
+<p id="exact-feedback" role="status"></p>
+</form>
+</details>
 <p id="session-feedback" role="status"></p>
 </div>
 <button id="copy-windows" class="secondary" type="button" disabled>Copy matching windows</button>

@@ -217,6 +217,12 @@ export function nextFocusSession(openings, minimum) {
   return first ? { start: first.start, end: first.start + minimum } : null;
 }
 
+export function fitSession(window, start, length, minimum) {
+  if (!window || !Number.isInteger(start) || !Number.isInteger(length) || !Number.isInteger(minimum)
+      || minimum < 1 || length < minimum || start < window.start || start + length > window.end) return null;
+  return { start, end: start + length };
+}
+
 export function markEarlierGaps(parts, earliest) {
   if (!Number.isInteger(earliest) || earliest < 0 || earliest >= 1440) return parts;
   return parts.flatMap(part => {

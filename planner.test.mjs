@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+
+test('validates exact session boundaries and minimum duration', () => {
+  const window = { start: 600, end: 720 };
+  assert.deepEqual(fitSession(window, 630, 90, 60), { start: 630, end: 720 });
+  assert.equal(fitSession(window, 590, 60, 60), null);
+  assert.equal(fitSession(window, 690, 60, 60), null);
+  assert.equal(fitSession(window, 600, 30, 60), null);
+  assert.equal(fitSession(null, 600, 60, 60), null);
+});
 
 test('repeats on chosen weekdays without replacing existing plans', () => {
   const dates = repeatDates('2027-01-01', '2027-01-08', [1, 5]);

@@ -38,6 +38,8 @@ Choose a calendar date and download an `.ics` file to import the commitments int
 
 Use **Reserve this session** to add the earliest fitting focus session to fixed commitments, or reserve a different fitting window from the list. Enter a session name first if desired. You can edit or remove it like any other commitment.
 
+Expand **Choose an exact time** to choose a start and duration within a fitting window. The duration must be at least the requested focus time.
+
 Use **Copy matching windows** to share the ranges that fit your focus session as plain text. The export contains times and durations only. If the browser blocks clipboard access, the app selects the text for manual copying.
 
 Use **Show only windows that fit** to hide shorter gaps in the list. The timeline still shows the entire day.

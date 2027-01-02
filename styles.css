@@ -92,6 +92,11 @@ button.remove { flex:none; background:transparent; color:var(--ink); font-size:.
 .next-session { margin-top:1rem; padding:.75rem; border:1px solid var(--line); border-radius:6px; background:#ecf0e7; }
 .next-session h3 { margin:0; }
 .next-session label { margin-bottom:.6rem; }
+.exact-time { margin-top:.6rem; }
+.exact-time summary { cursor:pointer; color:var(--green); font-weight:650; }
+.exact-time label { margin-bottom:0; }
+.exact-time select { font:inherit; min-height:42px; padding:.4rem; border:1px solid var(--line); border-radius:6px; }
+#exact-feedback { color:var(--muted); font-size:.84rem; }
 .reserve-window { min-height:36px; font-size:.8rem; }
 .calendar-export { display:grid; gap:.5rem; margin-top:.75rem; }
 .file-import { margin-top:.75rem; }
