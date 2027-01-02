@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, undoRepeatedDays, weekDates } from './planner.mjs';
+
+test('undoes repeat batches without overwriting days edited afterward', () => {
+  const before = { '2027-01-01': { blocks: [] }, '2027-01-02': { blocks: [] } };
+  const after = { '2027-01-01': { blocks: ['repeat'] }, '2027-01-02': { blocks: ['repeat'] }, '2027-01-03': { blocks: ['repeat'] } };
+  const current = { ...after, '2027-01-02': { blocks: ['edited'] } };
+  const result = undoRepeatedDays(current, before, after, Object.keys(after));
+  assert.deepEqual(result.days, { '2027-01-01': before['2027-01-01'], '2027-01-02': current['2027-01-02'] });
+  assert.equal(result.restored, 2);
+  assert.equal(result.skipped, 1);
+});
 
 test('restores the selected date only when it is valid', () => {
   assert.equal(preferredDate('2027-02-01', '2027-01-02'), '2027-02-01');

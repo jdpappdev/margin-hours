@@ -1,4 +1,4 @@
-import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, undoRepeatedDays, weekDates } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -20,6 +20,7 @@ const feedback = $('feedback');
 let editing = null;
 let lastRemoved = null;
 let repeatEntry = null;
+let lastRepeat = null;
 const undoRemove = $('undo-remove');
 const undoStatus = $('undo-status');
 function validRange(start, end) {
@@ -185,9 +186,16 @@ $('repeat-form').addEventListener('submit', event => {
   if (result.error) { status.textContent = result.error; return; }
   try {
     const days = JSON.parse(localStorage.getItem(datedKey) || '{}');
+    const before = structuredClone({ ...days, [selectedDate]: plan });
     const repeated = repeatCommitment(days, selectedDate, plan, repeatEntry, result.dates);
     if (repeated.error) throw new Error(repeated.error);
     localStorage.setItem(datedKey, JSON.stringify(repeated.days));
+    if (repeated.added) {
+      const changed = result.dates.filter(date => JSON.stringify(before[date]) !== JSON.stringify(repeated.days[date]));
+      lastRepeat = { before, after: structuredClone(repeated.days), dates: changed };
+      $('undo-repeat').hidden = false;
+      $('undo-repeat-feedback').textContent = '';
+    }
     plan = repeated.days[selectedDate];
     render();
     status.textContent = 'Added ' + repeated.added + ' commitments. Skipped ' + repeated.skipped + ' duplicates.';
@@ -195,6 +203,29 @@ $('repeat-form').addEventListener('submit', event => {
     status.textContent = error.message || 'Could not save repeats.';
   }
 });
+
+$('undo-repeat').onclick = () => {
+  if (!lastRepeat) return;
+  const status = $('undo-repeat-feedback');
+  try {
+    const days = JSON.parse(localStorage.getItem(datedKey) || '{}');
+    const result = undoRepeatedDays(days, lastRepeat.before, lastRepeat.after, lastRepeat.dates);
+    localStorage.setItem(datedKey, JSON.stringify(result.days));
+    plan = result.days[selectedDate] ?? load(selectedDate);
+    resetBlockForm();
+    repeatEntry = null;
+    $('repeat-panel').hidden = true;
+    $('repeat-panel').open = false;
+    fillDay();
+    lastRepeat = null;
+    $('undo-repeat').hidden = true;
+    render();
+    status.textContent = 'Restored ' + result.restored + ' days. Skipped ' + result.skipped + ' changed days.';
+    $('plan-date').focus();
+  } catch (error) {
+    status.textContent = error.message || 'Could not undo the repeat batch.';
+  }
+};
 
 function item(list, title, detail) {
   const row = document.createElement('li');

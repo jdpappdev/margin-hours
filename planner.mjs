@@ -63,6 +63,18 @@ export function repeatCommitment(days, currentDate, currentPlan, block, dates) {
   return { days: result, added, skipped };
 }
 
+export function undoRepeatedDays(current, before, after, dates) {
+  const days = { ...current };
+  let restored = 0, skipped = 0;
+  for (const date of new Set(dates)) {
+    if (JSON.stringify(current[date]) !== JSON.stringify(after[date])) { skipped++; continue; }
+    if (Object.hasOwn(before, date)) days[date] = before[date];
+    else delete days[date];
+    restored++;
+  }
+  return { days, restored, skipped };
+}
+
 export function parseBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch { return { error: 'This is not a valid JSON backup.' }; }
