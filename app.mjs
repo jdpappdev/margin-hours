@@ -1,10 +1,12 @@
-import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
+const selectedKey = 'margin-hours-selected-date-v1';
 const localDate = (value = new Date()) => value.getFullYear() + '-' + String(value.getMonth() + 1).padStart(2, '0') + '-' + String(value.getDate()).padStart(2, '0');
 const todayDate = localDate();
 let selectedDate = todayDate;
+try { selectedDate = preferredDate(localStorage.getItem(selectedKey), todayDate); } catch { /* Storage unavailable. */ }
 const sample = {
   start: 540, end: 1020, minimum: 60, buffer: 10, bufferAfter: 10,
   blocks: [{ title: 'Team sync', start: 570, end: 615 }, { title: 'Lunch', start: 720, end: 765 }, { title: 'Project review', start: 870, end: 930 }]
@@ -136,6 +138,7 @@ function changeDate(date) {
   if (date === selectedDate) return;
   save();
   selectedDate = date;
+  try { localStorage.setItem(selectedKey, date); } catch { /* The date still works in this tab. */ }
   plan = load(date);
   lastRemoved = null;
   undoRemove.hidden = true;

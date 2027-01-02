@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, fitSession, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, preferredDate, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+
+test('restores the selected date only when it is valid', () => {
+  assert.equal(preferredDate('2027-02-01', '2027-01-02'), '2027-02-01');
+  assert.equal(preferredDate('2027-02-30', '2027-01-02'), '2027-01-02');
+  assert.equal(preferredDate(null, '2027-01-02'), '2027-01-02');
+});
 
 test('validates exact session boundaries and minimum duration', () => {
   const window = { start: 600, end: 720 };

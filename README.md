@@ -12,6 +12,8 @@ npm start
 
 Open http://127.0.0.1:4587. The sample day is editable. Use the date picker or arrow buttons to plan different days. Each date is saved separately on the current browser origin. The planner uses 24-hour times and makes no external requests.
 
+The planner reopens on the last selected date. Use **Today** to return to the current date.
+
 Expand **Week at a glance** to compare saved days and open any date in the week. Availability respects each day's buffers and earliest focus start.
 
 Use **Back up all days** to download a JSON backup. Restoring adds missing dates and leaves existing dates unchanged. Invalid backups are rejected before any dates are restored.

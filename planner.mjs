@@ -29,6 +29,10 @@ export function shouldSeedSample(days, legacy, date, today) {
     && !Array.isArray(days) && Object.keys(days).length === 0;
 }
 
+export function preferredDate(value, today) {
+  return shiftDate(value, 0) || today;
+}
+
 export function repeatDates(start, end, weekdays) {
   if (!shiftDate(start, 0) || !shiftDate(end, 0) || start > end || !Array.isArray(weekdays)
       || !weekdays.length || weekdays.some(n => !Number.isInteger(n) || n < 0 || n > 6)) {
