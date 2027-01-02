@@ -1,6 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+
+test('repeats on chosen weekdays without replacing existing plans', () => {
+  const dates = repeatDates('2027-01-01', '2027-01-08', [1, 5]);
+  assert.deepEqual(dates.dates, ['2027-01-01', '2027-01-04', '2027-01-08']);
+  assert.ok(repeatDates('2027-01-01', '2027-05-01', [1]).error);
+  assert.ok(repeatDates('2027-01-02', '2027-01-02', [1]).error);
+  const block = { title: 'Sync', start: 600, end: 630 };
+  const plan = { start: 540, end: 1020, minimum: 60, buffer: 5, bufferAfter: 10, blocks: [block] };
+  const result = repeatCommitment({ '2027-01-04': { ...plan, blocks: [{ title: 'Lunch', start: 720, end: 750 }] } },
+    '2027-01-01', plan, block, dates.dates);
+  assert.equal(result.added, 2);
+  assert.equal(result.skipped, 1);
+  assert.equal(result.days['2027-01-04'].blocks.length, 2);
+  assert.deepEqual(result.days['2027-01-08'].blocks, [block]);
+  assert.equal(plan.blocks.length, 1);
+});
 
 test('shows sample commitments only for a new workspace on today', () => {
   assert.equal(shouldSeedSample({}, null, '2027-01-02', '2027-01-02'), true);

@@ -29,6 +29,36 @@ export function shouldSeedSample(days, legacy, date, today) {
     && !Array.isArray(days) && Object.keys(days).length === 0;
 }
 
+export function repeatDates(start, end, weekdays) {
+  if (!shiftDate(start, 0) || !shiftDate(end, 0) || start > end || !Array.isArray(weekdays)
+      || !weekdays.length || weekdays.some(n => !Number.isInteger(n) || n < 0 || n > 6)) {
+    return { error: 'Choose a valid date range and at least one weekday.' };
+  }
+  const dates = [];
+  let date = start, count = 0;
+  while (date && date <= end) {
+    if (++count > 90) return { error: 'Choose a range of up to 90 days.' };
+    if (weekdays.includes(new Date(date + 'T00:00:00Z').getUTCDay())) dates.push(date);
+    date = shiftDate(date, 1);
+  }
+  return dates.length ? { dates } : { error: 'No selected weekdays fall in that range.' };
+}
+
+export function repeatCommitment(days, currentDate, currentPlan, block, dates) {
+  const result = { ...days, [currentDate]: currentPlan };
+  let added = 0, skipped = 0;
+  for (const date of dates) {
+    if (!shiftDate(date, 0)) return { error: 'Invalid repeat date.' };
+    const plan = Object.hasOwn(result, date) ? result[date] : copyDaySettings({ blocks: [] }, currentPlan);
+    if (!focusCapacity(plan)) return { error: 'Could not read the plan for ' + date + '.' };
+    const merged = mergeCommitments(plan.blocks, [block]);
+    result[date] = { ...plan, blocks: merged.blocks };
+    added += merged.added;
+    skipped += merged.skipped;
+  }
+  return { days: result, added, skipped };
+}
+
 export function parseBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch { return { error: 'This is not a valid JSON backup.' }; }

@@ -1,4 +1,4 @@
-import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, repeatCommitment, repeatDates, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -17,6 +17,7 @@ const downloadSchedule = $('download-schedule');
 const feedback = $('feedback');
 let editing = null;
 let lastRemoved = null;
+let repeatEntry = null;
 const undoRemove = $('undo-remove');
 const undoStatus = $('undo-status');
 function validRange(start, end) {
@@ -140,6 +141,9 @@ function changeDate(date) {
   undoRemove.hidden = true;
   undoStatus.textContent = '';
   resetBlockForm();
+  repeatEntry = null;
+  $('repeat-panel').hidden = true;
+  $('repeat-panel').open = false;
   paste.reset();
   feedback.textContent = '';
   fillDay();
@@ -151,6 +155,43 @@ $('plan-date').addEventListener('change', event => changeDate(event.target.value
 $('previous-day').onclick = () => changeDate(shiftDate(selectedDate, -1));
 $('next-day').onclick = () => changeDate(shiftDate(selectedDate, 1));
 $('today').onclick = () => changeDate(localDate());
+
+function openRepeat(entry) {
+  repeatEntry = entry;
+  const panel = $('repeat-panel');
+  const form = $('repeat-form');
+  form.reset();
+  $('repeat-name').textContent = entry.title + ' · ' + range(entry);
+  form.elements.start.value = shiftDate(selectedDate, 1) || selectedDate;
+  form.elements.end.value = shiftDate(selectedDate, 28) || selectedDate;
+  const weekday = new Date(selectedDate + 'T00:00:00Z').getUTCDay();
+  for (const input of form.querySelectorAll('[name="weekday"]')) input.checked = Number(input.value) === weekday;
+  $('repeat-feedback').textContent = '';
+  panel.hidden = false;
+  panel.open = true;
+  form.elements.start.focus();
+}
+
+$('repeat-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!repeatEntry) return;
+  const form = event.currentTarget;
+  const weekdays = [...form.querySelectorAll('[name="weekday"]:checked')].map(input => Number(input.value));
+  const result = repeatDates(form.elements.start.value, form.elements.end.value, weekdays);
+  const status = $('repeat-feedback');
+  if (result.error) { status.textContent = result.error; return; }
+  try {
+    const days = JSON.parse(localStorage.getItem(datedKey) || '{}');
+    const repeated = repeatCommitment(days, selectedDate, plan, repeatEntry, result.dates);
+    if (repeated.error) throw new Error(repeated.error);
+    localStorage.setItem(datedKey, JSON.stringify(repeated.days));
+    plan = repeated.days[selectedDate];
+    render();
+    status.textContent = 'Added ' + repeated.added + ' commitments. Skipped ' + repeated.skipped + ' duplicates.';
+  } catch (error) {
+    status.textContent = error.message || 'Could not save repeats.';
+  }
+});
 
 function item(list, title, detail) {
   const row = document.createElement('li');
@@ -382,6 +423,11 @@ function render() {
     remove.setAttribute('aria-label', 'Remove ' + entry.title);
     remove.onclick = () => {
       if (entry === editing) resetBlockForm();
+      if (entry === repeatEntry) {
+        repeatEntry = null;
+        $('repeat-panel').hidden = true;
+        $('repeat-panel').open = false;
+      }
       plan.blocks.splice(index, 1);
       lastRemoved = { block: entry, index };
       save();
@@ -391,7 +437,13 @@ function render() {
       undoRemove.hidden = false;
       undoRemove.focus();
     };
-    actions.append(edit, remove);
+    const repeat = document.createElement('button');
+    repeat.type = 'button';
+    repeat.className = 'remove';
+    repeat.textContent = 'Repeat';
+    repeat.setAttribute('aria-label', 'Repeat ' + entry.title);
+    repeat.onclick = () => openRepeat(entry);
+    actions.append(edit, repeat, remove);
     row.append(actions);
     if (conflicts.has(index)) {
       const warning = document.createElement('small');

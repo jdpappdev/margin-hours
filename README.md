@@ -22,6 +22,8 @@ Set **Earliest focus start** to exclude earlier gaps from focus suggestions, suc
 
 Use **Edit** beside a commitment to move or rename it. Saving updates the timeline with the new times.
 
+Use **Repeat** to add a commitment on selected weekdays across a date range of up to 90 days. Repeats are independent entries you can edit individually. Existing commitments are kept and exact duplicates are skipped. New days use the current day's settings.
+
 Use **Copy from another day** to add commitments from a saved date to the current plan. Existing commitments remain in place and exact duplicates are skipped. You can also copy day settings, including hours, focus length, and buffers, while keeping the current commitments.
 
 The commitment list flags overlapping bookings. Back-to-back bookings are allowed, and overlapping minutes count only once on the timeline.

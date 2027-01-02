@@ -58,6 +58,22 @@
 <button class="secondary">Update day</button>
 </form>
 <h3>Fixed commitments</h3><p id="overlap-status" role="status"></p><ul id="blocks"></ul>
+<details class="paste-panel" id="repeat-panel" hidden>
+<summary>Repeat commitment</summary>
+<form id="repeat-form">
+<p id="repeat-name"></p>
+<div class="pair"><label>First date <input name="start" type="date" required></label><label>Last date <input name="end" type="date" required></label></div>
+<fieldset><legend>Repeat on</legend><div class="weekday-options">
+<label><input type="checkbox" name="weekday" value="1">Mon</label><label><input type="checkbox" name="weekday" value="2">Tue</label>
+<label><input type="checkbox" name="weekday" value="3">Wed</label><label><input type="checkbox" name="weekday" value="4">Thu</label>
+<label><input type="checkbox" name="weekday" value="5">Fri</label><label><input type="checkbox" name="weekday" value="6">Sat</label>
+<label><input type="checkbox" name="weekday" value="0">Sun</label>
+</div></fieldset>
+<p>Dates are added individually. Existing commitments are kept and duplicates are skipped.</p>
+<button class="secondary">Add repeats</button>
+<p id="repeat-feedback" role="status"></p>
+</form>
+</details>
 <details class="paste-panel">
 <summary>Copy from another day</summary>
 <label>Saved day <select id="copy-day"></select></label>
