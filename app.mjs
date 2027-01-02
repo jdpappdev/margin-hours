@@ -1,4 +1,4 @@
-import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
 
 const key = 'margin-hours-plan-v1';
 const datedKey = 'margin-hours-days-v2';
@@ -23,9 +23,12 @@ function validRange(start, end) {
   return Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end && end < 1440;
 }
 function load(date = selectedDate) {
+  let seed = date === todayDate;
   try {
     const days = JSON.parse(localStorage.getItem(datedKey) || '{}');
-    const saved = days[date] ?? (date === todayDate && Object.keys(days).length === 0 ? JSON.parse(localStorage.getItem(key)) : null);
+    const legacy = localStorage.getItem(key);
+    seed = shouldSeedSample(days, legacy, date, todayDate);
+    const saved = days[date] ?? (date === todayDate && Object.keys(days).length === 0 ? JSON.parse(legacy) : null);
     if (saved && validRange(saved.start, saved.end) && Number.isInteger(saved.minimum)
         && saved.minimum >= 1 && saved.minimum <= 1439 && Array.isArray(saved.blocks)
         && saved.blocks.every(item => item && typeof item.title === 'string' && validRange(item.start, item.end))) {
@@ -39,7 +42,7 @@ function load(date = selectedDate) {
   } catch {
     $('storage').textContent = 'Browser storage could not be read.';
   }
-  return date === todayDate ? structuredClone(sample) : { ...structuredClone(sample), blocks: [] };
+  return seed ? structuredClone(sample) : { ...structuredClone(sample), blocks: [] };
 }
 let plan = load();
 function fillDay() {

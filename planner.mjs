@@ -24,6 +24,11 @@ export function savedPlanDates(days, current) {
     && Array.isArray(days[date]?.blocks)).sort().reverse();
 }
 
+export function shouldSeedSample(days, legacy, date, today) {
+  return date === today && !legacy && !!days && typeof days === 'object'
+    && !Array.isArray(days) && Object.keys(days).length === 0;
+}
+
 export function parseBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch { return { error: 'This is not a valid JSON backup.' }; }

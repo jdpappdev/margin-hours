@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, weekDates } from './planner.mjs';
+import { calendarFile, clock, copyDaySettings, focusCapacity, formatCommitments, markEarlierGaps, mergeCommitments, minutes, nextFocusSession, overlappingCommitments, parseBackup, parseCommitments, reserveBuffers, restoreMissingDays, savedPlanDates, segments, shiftDate, shouldSeedSample, weekDates } from './planner.mjs';
+
+test('shows sample commitments only for a new workspace on today', () => {
+  assert.equal(shouldSeedSample({}, null, '2027-01-02', '2027-01-02'), true);
+  assert.equal(shouldSeedSample({ '2027-01-01': { blocks: [] } }, null, '2027-01-02', '2027-01-02'), false);
+  assert.equal(shouldSeedSample({}, '{}', '2027-01-02', '2027-01-02'), false);
+  assert.equal(shouldSeedSample({}, null, '2027-01-03', '2027-01-02'), false);
+});
 
 test('copies day settings without replacing commitments', () => {
   const target = { start: 540, end: 1020, minimum: 60, blocks: [{ title: 'Lunch', start: 720, end: 750 }] };
